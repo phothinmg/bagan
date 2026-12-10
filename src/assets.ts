@@ -6,76 +6,76 @@ import { isValidDir } from "./file-system.js";
 import { mimeTypes } from "./mime.js";
 
 type AssetsObject = {
-  type: "assets";
-  url: string;
-  inputFilePath: string;
-  outputFilePath: string;
-  mimeType: string;
+	type: "assets";
+	url: string;
+	inputFilePath: string;
+	outputFilePath: string;
+	mimeType: string;
 };
 type ScriptObject = {
-  type: "script";
-  url: string;
-  inputFilePath: string;
-  outputFilePath: string;
-  raw: string;
-  mimeType: string;
+	type: "script";
+	url: string;
+	inputFilePath: string;
+	outputFilePath: string;
+	raw: string;
+	mimeType: string;
 };
 
 async function loadAssetsDir(dir: string, outDir: string) {
-  const objects: (AssetsObject | ScriptObject)[] = [];
-  const entries = await fs.promises.readdir(dir, {
-    recursive: true,
-    withFileTypes: true,
-  });
-  const files = entries
-    .filter((e) => e.isFile())
-    .filter((f) => assetsExtensions.includes(path.extname(f.name)))
-    .map((g) => path.join(g.parentPath, g.name));
-  for (const file of files) {
-    const ext = path.extname(file);
-    const isScript = scriptExtensions.includes(ext);
-    const mimeType = mimeTypes[ext] ?? "application/octet-stream";
-    const inputFilePath = file;
-    const realPath = path.relative(dir, file);
-    const url = `/${realPath}`;
-    const outputFilePath = path.join(outDir, realPath);
-    if (isScript) {
-      const raw = await fs.promises.readFile(file, "utf8");
-      objects.push({
-        type: "script",
-        inputFilePath,
-        outputFilePath,
-        url,
-        raw,
-        mimeType,
-      });
-    } else {
-      objects.push({
-        type: "assets",
-        inputFilePath,
-        outputFilePath,
-        url,
-        mimeType,
-      });
-    }
-  }
-  return objects;
+	const objects: (AssetsObject | ScriptObject)[] = [];
+	const entries = await fs.promises.readdir(dir, {
+		recursive: true,
+		withFileTypes: true,
+	});
+	const files = entries
+		.filter((e) => e.isFile())
+		.filter((f) => assetsExtensions.includes(path.extname(f.name)))
+		.map((g) => path.join(g.parentPath, g.name));
+	for (const file of files) {
+		const ext = path.extname(file);
+		const isScript = scriptExtensions.includes(ext);
+		const mimeType = mimeTypes[ext] ?? "application/octet-stream";
+		const inputFilePath = file;
+		const realPath = path.relative(dir, file);
+		const url = `/${realPath}`;
+		const outputFilePath = path.join(outDir, realPath);
+		if (isScript) {
+			const raw = await fs.promises.readFile(file, "utf8");
+			objects.push({
+				type: "script",
+				inputFilePath,
+				outputFilePath,
+				url,
+				raw,
+				mimeType,
+			});
+		} else {
+			objects.push({
+				type: "assets",
+				inputFilePath,
+				outputFilePath,
+				url,
+				mimeType,
+			});
+		}
+	}
+	return objects;
 }
 
 async function loadAssetsFiles(site: ResolvedSite) {
-  let objects: (AssetsObject | ScriptObject)[] = [];
-  const siteAssetsDir = site.assetsDir;
-  const themeAssetsDir = site.theme.assetsDir;
-  const outDir = site.outDir;
-  if (isValidDir(siteAssetsDir, false, "Site assets directory")) {
-    const siteFiles = await loadAssetsDir(siteAssetsDir, outDir);
-    objects = [...objects, ...siteFiles];
-  }
-  if (isValidDir(themeAssetsDir, false, " Theme assets directory")) {
-    const themeFiles = await loadAssetsDir(themeAssetsDir, outDir);
-    objects = [...objects, ...themeFiles];
-  }
-  return objects;
+	let objects: (AssetsObject | ScriptObject)[] = [];
+	const siteAssetsDir = site.assetsDir;
+	const themeAssetsDir = site.theme.assetsDir;
+	const outDir = site.outDir;
+	if (isValidDir(siteAssetsDir, false, "Site assets directory")) {
+		const siteFiles = await loadAssetsDir(siteAssetsDir, outDir);
+		objects = [...objects, ...siteFiles];
+	}
+	if (isValidDir(themeAssetsDir, false, " Theme assets directory")) {
+		const themeFiles = await loadAssetsDir(themeAssetsDir, outDir);
+		objects = [...objects, ...themeFiles];
+	}
+	return objects;
 }
 
 export type { AssetsObject, ScriptObject };

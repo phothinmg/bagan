@@ -5,6 +5,7 @@ import {
 } from "./assets.js";
 import type { ResolvedSite } from "./config/site.js";
 import type { DataObject } from "./data.js";
+import type { PageFindObject } from "./pagefind.js";
 import type { SassCss, SassCssMap } from "./sass.js";
 import { parseSourceFiles, type SourceObject } from "./source.js";
 import type { TemplateObject } from "./templates.js";
@@ -15,7 +16,8 @@ type TreeNode =
 	| SassCssMap
 	| AssetsObject
 	| SourceObject
-	| ScriptObject;
+	| ScriptObject
+	| PageFindObject;
 type Tree = TreeNode[];
 
 async function loadTree(

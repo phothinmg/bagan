@@ -227,6 +227,8 @@ class SiteBuilder {
     for (const obj of tree) {
       if (obj.type === "source") {
         await writeFileSafe(obj.outputFilePath, obj.content);
+      } else if (obj.type === "pagefind") {
+        await writeFileSafe(obj.outputFilePath, obj.content);
       } else if (obj.type === "assets") {
         await copyAssetsFile(obj.inputFilePath, obj.outputFilePath);
       } else {

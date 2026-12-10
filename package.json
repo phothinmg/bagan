@@ -1,6 +1,6 @@
 {
   "name": "bagan",
-  "version": "1.0.15",
+  "version": "1.1.0",
   "description": "",
   "type": "module",
   "main": "dist/index.cjs",
@@ -28,25 +28,26 @@
   },
   "keywords": [],
   "dependencies": {
-    "@suseejs/color": "^0.1.0",
-    "@types/node": "^26.6.11",
-    "peisar": "^2.2.1",
-    "peisar-liquid": "^1.2.0",
-    "peisar-sass": "^1.0.1",
-    "peisar-utils": "^1.0.1",
-    "susee": "^3.0.0",
-    "typescript": "^7.0.2"
+    "@suseejs/color": "^0.1.0"
   },
   "peerDependencies": {
     "peisar": "^2.2.1",
     "peisar-liquid": "^1.2.0",
     "peisar-sass": "^1.0.1",
-    "peisar-utils": "^1.0.1"
+    "peisar-utils": "^1.0.1",
+    "pagefind": "^1.6.0"
   },
   "publishConfig": {
     "access": "public"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10"
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "pagefind": "^1.6.0",
+    "peisar-liquid": "^1.2.0",
+    "peisar-sass": "^1.0.1",
+    "peisar-utils": "^1.0.1",
+    "susee": "^3.0.0",
+    "typescript": "^7.0.2"
   }
 }
