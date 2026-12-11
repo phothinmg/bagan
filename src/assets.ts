@@ -4,6 +4,7 @@ import type { ResolvedSite } from "./config/index.js";
 import { assetsExtensions, scriptExtensions } from "./extensions.js";
 import { isValidDir } from "./file-system.js";
 import { mimeTypes } from "./mime.js";
+import { pathToUrlPath } from "./path-url.js";
 
 type AssetsObject = {
 	type: "assets";
@@ -37,7 +38,7 @@ async function loadAssetsDir(dir: string, outDir: string) {
 		const mimeType = mimeTypes[ext] ?? "application/octet-stream";
 		const inputFilePath = file;
 		const realPath = path.relative(dir, file);
-		const url = `/${realPath}`;
+		const url = `/${pathToUrlPath(realPath)}`;
 		const outputFilePath = path.join(outDir, realPath);
 		if (isScript) {
 			const raw = await fs.promises.readFile(file, "utf8");

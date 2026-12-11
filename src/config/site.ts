@@ -3,125 +3,150 @@ import type { peisar } from "peisar";
 import type { PeisarLiquidPlugin } from "peisar-liquid";
 import { siteDefault } from "../defaults.js";
 import {
-	type ResolvedThemeConfig,
-	resolveThemeConfig,
-	type ThemeConfig,
+  type ResolvedThemeConfig,
+  resolveThemeConfig,
+  type ThemeConfig,
 } from "./theme.js";
 
 type DevServer = {
-	host?: string;
-	port?: number;
+  host?: string;
+  port?: number;
 };
 
 type ResolvedDevServer = {
-	host: string;
-	port: number;
+  host: string;
+  port: number;
 };
 
 type Config = {
-	title?: string | undefined;
-	description?: string | undefined;
-	author?: string | undefined;
-	baseUrl?: string | undefined;
-	sourceDir?: string | undefined;
-	assetsDir?: string | undefined;
-	dataDir?: string | undefined;
-	outDir?: string | undefined;
-	cacheDir?: string | undefined;
-	theme?: ThemeConfig | undefined;
-	devServer?: DevServer | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  author?: string | undefined;
+  baseUrl?: string | undefined;
 };
 
 type ResolvedConfig = {
-	title: string;
-	description: string;
-	author: string;
-	baseUrl: string;
-	sourceDir: string;
-	assetsDir: string;
-	dataDir: string;
-	outDir: string;
-	cacheDir: string;
-	theme: ResolvedThemeConfig;
-	devServer: ResolvedDevServer;
-};
+  title: string;
+  description: string;
+  author: string;
+  baseUrl: string;
+} & Record<string, any>;
 
 type MarkdownPlugin = {
-	type: "markdown";
-	fn: (site: ResolvedConfig) => peisar.PeisarPlugin;
+  type: "markdown";
+  fn: (site: ResolvedConfig) => peisar.PeisarPlugin;
 };
 
 type LiquidPlugin = {
-	type: "liquid";
-	fn: (site: ResolvedConfig) => PeisarLiquidPlugin;
+  type: "liquid";
+  fn: (site: ResolvedConfig) => PeisarLiquidPlugin;
 };
 
 type SitePlugin = MarkdownPlugin | LiquidPlugin;
 
-type Site = Config & { plugins?: SitePlugin[] | undefined } & Record<
-		string,
-		any
-	>;
-type ResolvedSite = ResolvedConfig & { plugins: SitePlugin[] } & Record<
-		string,
-		any
-	>;
+type Site = Config & {
+  sourceDir?: string | undefined;
+  assetsDir?: string | undefined;
+  dataDir?: string | undefined;
+  outDir?: string | undefined;
+  cacheDir?: string | undefined;
+  plugins?: SitePlugin[] | undefined;
+  theme?: ThemeConfig | undefined;
+  devServer?: DevServer | undefined;
+} & Record<string, any>;
+
+type ResolvedSite = ResolvedConfig & {
+  sourceDir: string;
+  assetsDir: string;
+  dataDir: string;
+  outDir: string;
+  cacheDir: string;
+  plugins: SitePlugin[];
+  theme: ResolvedThemeConfig;
+  devServer: ResolvedDevServer;
+} & Record<string, any>;
 
 const resolveDevServer = (dev?: DevServer): ResolvedDevServer => {
-	return {
-		host: dev?.host ?? "127.0.0.1",
-		port: dev?.port ?? 3838,
-	};
+  return {
+    host: dev?.host ?? "127.0.0.1",
+    port: dev?.port ?? 3838,
+  };
 };
 
 const resolveConfig = (site?: Site): ResolvedSite => {
-	let siteResult = {} as ResolvedSite;
-	const defConfig: ResolvedSite = {
-		title: site?.title ?? siteDefault.siteTitle,
-		description: site?.description ?? siteDefault.siteDescription,
-		author: site?.author ?? siteDefault.siteAuthor,
-		baseUrl: site?.baseUrl ?? siteDefault.siteBaseUrl,
-		sourceDir: site?.sourceDir
-			? path.resolve(siteDefault.root, site?.sourceDir)
-			: path.resolve(siteDefault.root, siteDefault.siteSourceDirName),
-		outDir: site?.outDir
-			? path.resolve(siteDefault.root, site?.outDir)
-			: path.resolve(siteDefault.root, siteDefault.siteOutDirName),
-		assetsDir: site?.assetsDir
-			? path.resolve(siteDefault.root, site?.assetsDir)
-			: path.resolve(siteDefault.root, siteDefault.siteAssetsDirName),
-		dataDir: site?.dataDir
-			? path.resolve(siteDefault.root, site?.dataDir)
-			: path.resolve(siteDefault.root, siteDefault.dataDirName),
-		cacheDir: site?.cacheDir
-			? path.resolve(siteDefault.root, site?.cacheDir)
-			: path.resolve(siteDefault.root, siteDefault.siteCacheDirName),
-		theme: resolveThemeConfig(site?.theme),
-		devServer: resolveDevServer(site?.devServer),
-		plugins: site?.plugins ?? ([] as SitePlugin[]),
-	};
-	if (site) {
-		const {
-			title,
-			description,
-			author,
-			baseUrl,
-			sourceDir,
-			outDir,
-			assetsDir,
-			dataDir,
-			cacheDir,
-			theme,
-			devServer,
-			plugins,
-			...rest
-		} = site;
-		siteResult = { ...defConfig, ...rest };
-	} else {
-		siteResult = { ...defConfig };
-	}
-	return siteResult;
+  let siteResult = {} as ResolvedSite;
+  const defConfig: ResolvedSite = {
+    title: site?.title ?? siteDefault.siteTitle,
+    description: site?.description ?? siteDefault.siteDescription,
+    author: site?.author ?? siteDefault.siteAuthor,
+    baseUrl: site?.baseUrl ?? siteDefault.siteBaseUrl,
+    sourceDir: site?.sourceDir
+      ? path.resolve(siteDefault.root, site?.sourceDir)
+      : path.resolve(siteDefault.root, siteDefault.siteSourceDirName),
+    outDir: site?.outDir
+      ? path.resolve(siteDefault.root, site?.outDir)
+      : path.resolve(siteDefault.root, siteDefault.siteOutDirName),
+    assetsDir: site?.assetsDir
+      ? path.resolve(siteDefault.root, site?.assetsDir)
+      : path.resolve(siteDefault.root, siteDefault.siteAssetsDirName),
+    dataDir: site?.dataDir
+      ? path.resolve(siteDefault.root, site?.dataDir)
+      : path.resolve(siteDefault.root, siteDefault.dataDirName),
+    cacheDir: site?.cacheDir
+      ? path.resolve(siteDefault.root, site?.cacheDir)
+      : path.resolve(siteDefault.root, siteDefault.siteCacheDirName),
+    theme: resolveThemeConfig(site?.theme),
+    devServer: resolveDevServer(site?.devServer),
+    plugins: site?.plugins ?? ([] as SitePlugin[]),
+  };
+  if (site) {
+    const {
+      title,
+      description,
+      author,
+      baseUrl,
+      sourceDir,
+      outDir,
+      assetsDir,
+      dataDir,
+      cacheDir,
+      theme,
+      devServer,
+      plugins,
+      ...rest
+    } = site;
+    siteResult = { ...defConfig, ...rest };
+  } else {
+    siteResult = { ...defConfig };
+  }
+  return siteResult;
+};
+
+const getResolvedConfigForContext = (site: ResolvedSite) => {
+  const {
+    title,
+    description,
+    author,
+    baseUrl,
+    sourceDir,
+    outDir,
+    assetsDir,
+    dataDir,
+    cacheDir,
+    theme,
+    devServer,
+    plugins,
+    ...rest
+  } = site;
+  const config: ResolvedConfig = {
+    title,
+    description,
+    author,
+    baseUrl,
+    ...rest,
+  };
+  return config;
 };
 
 export type { ResolvedConfig, ResolvedSite, Site, SitePlugin };
-export { resolveConfig };
+export { resolveConfig, getResolvedConfigForContext };

@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "peisar-ast-visitors": {
+      "commit": "72006c4128e4a795504fc86b7685c30d902ac981",
+      "computedHash": "cf464f53550f0c392bf6449f050d6dc1b818c0ac3be282106ea19e045e8a1160",
+      "skillPath": "skills/peisar-ast-visitors/SKILL.md",
+      "source": "phothinmg/peisar",
+      "sourceType": "github"
+    },
+    "peisar-development": {
+      "commit": "72006c4128e4a795504fc86b7685c30d902ac981",
+      "computedHash": "c6252369ad39bd18e2851cbb6276119a239f13ae88d83b60e3a688225eae3df8",
+      "skillPath": "skills/peisar-development/SKILL.md",
+      "source": "phothinmg/peisar",
+      "sourceType": "github"
+    },
+    "peisar-parse-markdown": {
+      "commit": "72006c4128e4a795504fc86b7685c30d902ac981",
+      "computedHash": "07342e424a76025f5cf5f5b874a70dfe17391e843cdc31939737396bfc528119",
+      "skillPath": "skills/peisar-parse-markdown/SKILL.md",
+      "source": "phothinmg/peisar",
+      "sourceType": "github"
+    },
+    "peisar-parser-hooks": {
+      "commit": "72006c4128e4a795504fc86b7685c30d902ac981",
+      "computedHash": "da795ba760d408eddf59127291e3f6567a2c1f45820a92be239515079cf9bf76",
+      "skillPath": "skills/peisar-parser-hooks/SKILL.md",
+      "source": "phothinmg/peisar",
+      "sourceType": "github"
+    },
+    "susee-build": {
+      "commit": "bc7dbf806702998084833220f92f4a5b484b783b",
+      "computedHash": "a42678ffb9d4e3af650becef730a82a2f4897d7a2317764fdd720cab9c3341a1",
+      "skillPath": "skills/susee-build/SKILL.md",
+      "source": "phothinmg/susee",
+      "sourceType": "github"
+    },
+    "susee-contribution": {
+      "commit": "bc7dbf806702998084833220f92f4a5b484b783b",
+      "computedHash": "77e2ee04fd7cd6d106e719e8330ed9cad480f77302e30aa4790fcf3900b2562d",
+      "skillPath": "skills/susee-contribution/SKILL.md",
+      "source": "phothinmg/susee",
+      "sourceType": "github"
+    },
+    "susee-troubleshooting": {
+      "commit": "bc7dbf806702998084833220f92f4a5b484b783b",
+      "computedHash": "1c3b54fb5eafb97b102294429fc6ac703359a194b4041abc5591e6dc5006b6f2",
+      "skillPath": "skills/susee-troubleshooting/SKILL.md",
+      "source": "phothinmg/susee",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

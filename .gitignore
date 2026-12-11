@@ -7,3 +7,5 @@ public
 
 _site
 .site_cache
+
+site.config.mjs
