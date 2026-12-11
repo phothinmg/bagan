@@ -1,4 +1,4 @@
-import type { SuSeeConfig } from "susee";
+import { build, type SuSeeConfig } from "susee";
 
 const config: SuSeeConfig = {
 	// Array of entry point objects.
@@ -37,4 +37,5 @@ const config: SuSeeConfig = {
 	allowUpdatePackageJson: true,
 };
 
-export default config;
+// SuSee 3.0.0 imports its discovered config using a raw Windows path.
+await build(config);
