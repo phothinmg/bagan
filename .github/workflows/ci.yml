@@ -37,22 +37,6 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       - run: npm ci
       - run: npm run build
-      - run: |
-          log=$(mktemp)
-          trap 'rm -f "$log"' EXIT
-          for attempt in 1 2 3; do
-            if npm publish --provenance --access public >"$log" 2>&1; then
-              cat "$log"
-              exit 0
-            else
-              status=$?
-            fi
-            cat "$log"
-            if [ "$attempt" -eq 3 ] || ! grep -Fq 'TLOG_CREATE_ENTRY_ERROR' "$log" || ! grep -Fq '(500) unexpected result from transparency log' "$log"; then
-              exit "$status"
-            fi
-            echo "Transparency log returned HTTP 500; retrying publish (attempt $((attempt + 1))/3)..."
-            sleep "$((attempt * 30))"
-          done
+      - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN }}
