@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import tcolor from "@suseejs/color";
+import { updateGitignore } from "../update_gitignore.js";
 import {
 	type ResolvedConfig,
 	type ResolvedSite,
@@ -35,6 +36,7 @@ async function loadConfig(): Promise<{
 	const configFile = getConfigFile();
 	const con: { default: Site | undefined } = await import(configFile);
 	const config = resolveConfig(con.default);
+	await updateGitignore(config);
 	return { config, configFile };
 }
 

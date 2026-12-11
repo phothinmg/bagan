@@ -1,7 +1,7 @@
 {
   "name": "bagan",
   "version": "1.1.0",
-  "description": "",
+  "description": "A configurable static-site generator",
   "type": "module",
   "main": "dist/index.cjs",
   "types": "dist/index.d.cts",
@@ -49,5 +49,17 @@
     "peisar-utils": "^1.0.1",
     "susee": "^3.0.0",
     "typescript": "^7.0.2"
+  },
+  "files": [
+    "dist/**/*",
+    "package.json",
+    "LICENSE",
+    "README.md",
+    "bin/**/*"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phothinmg/bagan.git"
   }
 }
