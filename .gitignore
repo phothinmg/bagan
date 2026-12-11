@@ -4,5 +4,6 @@ source
 theme
 data
 public
-/_site/
-/.site_cache/
+
+_site
+.site_cache

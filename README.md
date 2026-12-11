@@ -20,9 +20,9 @@ Create `site.config.ts` in your project root:
 
 ```ts
 export default {
-  title: "My Site",
-  description: "A site built with Bagan",
-  author: "Your Name",
+	title: "My Site",
+	description: "A site built with Bagan",
+	author: "Your Name",
 };
 ```
 
@@ -44,40 +44,40 @@ The generated site is written to `_site/` by default.
 
 ## Project layout
 
-| Path | Purpose |
-| --- | --- |
-| `site.config.ts` | Site metadata, paths, theme, and development server settings |
-| `source/` | Pages and other source content |
-| `data/` | Site-wide data files (`.yml`, `.yaml`, `.json`, `.csv`, and `.tsv`) |
-| `public/` | Static assets copied to the output |
-| `theme/layouts/` | Page layouts |
-| `theme/includes/` | Reusable template fragments |
-| `theme/sass/` | Sass stylesheets |
-| `theme/data/` | Theme-provided data, overridden by matching site data |
-| `_site/` | Generated output |
-| `.site_cache/` | Build cache |
+| Path              | Purpose                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| `site.config.ts`  | Site metadata, paths, theme, and development server settings        |
+| `source/`         | Pages and other source content                                      |
+| `data/`           | Site-wide data files (`.yml`, `.yaml`, `.json`, `.csv`, and `.tsv`) |
+| `public/`         | Static assets copied to the output                                  |
+| `theme/layouts/`  | Page layouts                                                        |
+| `theme/includes/` | Reusable template fragments                                         |
+| `theme/sass/`     | Sass stylesheets                                                    |
+| `theme/data/`     | Theme-provided data, overridden by matching site data               |
+| `_site/`          | Generated output                                                    |
+| `.site_cache/`    | Build cache                                                         |
 
 These paths are defaults and can be changed in `site.config.ts`. For example:
 
 ```ts
 export default {
-  title: "My Site",
-  sourceDir: "content",
-  assetsDir: "static",
-  dataDir: "site-data",
-  outDir: "dist-site",
-  devServer: {
-    host: "127.0.0.1",
-    port: 3838,
-  },
-  theme: {
-    type: "local",
-    layoutsDir: "theme/layouts",
-    includesDir: "theme/includes",
-    assetsDir: "theme/assets",
-    dataDir: "theme/data",
-    sassDir: "theme/sass",
-  },
+	title: "My Site",
+	sourceDir: "content",
+	assetsDir: "static",
+	dataDir: "site-data",
+	outDir: "dist-site",
+	devServer: {
+		host: "127.0.0.1",
+		port: 3838,
+	},
+	theme: {
+		type: "local",
+		layoutsDir: "theme/layouts",
+		includesDir: "theme/includes",
+		assetsDir: "theme/assets",
+		dataDir: "theme/data",
+		sassDir: "theme/sass",
+	},
 };
 ```
 
