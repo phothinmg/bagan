@@ -1,6 +1,6 @@
 {
   "name": "bagan",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A configurable static-site generator",
   "type": "module",
   "main": "dist/index.cjs",
@@ -48,7 +48,6 @@
     "peisar-liquid": "^1.2.0",
     "peisar-sass": "^1.0.1",
     "peisar-utils": "^1.0.1",
-    "shiki": "^4.6.1",
     "susee": "^3.0.0",
     "typescript": "^7.0.2"
   },

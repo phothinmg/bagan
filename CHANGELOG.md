@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- New `cli` commend `init` to create config file `site.config.cjs` or `site.config.mjs` depend on user's `package.json` type.
+- Add the `bagan init` command to generate `site.config.mjs` for ESM projects or `site.config.cjs` for CommonJS projects, based on the `type` field in `package.json`.
 
 ## [2.0.0] 2026-12-11
 
