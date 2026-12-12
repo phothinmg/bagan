@@ -1,4 +1,5 @@
 ---
+
 name: peisar-parse-markdown
 description: Parse Markdown and render HTML with Peisar's native Node.js addon or Rust library. Use for HTML rendering, AST access, raw YAML/TOML/JSON frontmatter, and parser options.
 ---

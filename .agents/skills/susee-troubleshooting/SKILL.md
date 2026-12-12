@@ -1,4 +1,5 @@
 ---
+
 name: susee-troubleshooting
 description: "Diagnose and fix failing susee builds: duplicate declaration conflicts, entry/exportPath validation errors, invalid CLI flags or boolean values, missing config files, tsconfig resolution problems, minify or check failures, and JSX runtime errors. Use when a susee build/bundle/check command errors, exits non-zero, or produces unexpected output."
 ---
@@ -18,19 +19,19 @@ Susee exits with code `1` on failure and code `0` on success. All errors are log
 
 ## Diagnostic Table
 
-| Error info | Cause | Fix |
-| ---------- | ---- | --- |
-| At least one entry required | No entry found in config or build options | Add at least one object to `entryPoints` |
-| Found duplicated export paths/path | Two entries share the same `exportPath` | Give every entry a unique `exportPath` (e.g. `"."`, `"./cli"`) |
-| Entry file error | Entry file does not exist (resolved from cwd) | Fix the `entry` path; it must exist on disk. For CLI builds, positional entries must end in `.js`, `.ts`, `.mts`, `.mjs`, `.cjs`, `.cts`, `.tsx`, or `.jsx` |
-| Entry point already exists | A second entry was provided on the CLI | Pass only one entry — either positional or `--entry`, never both |
-| Entry point required | `--entry` was passed without a value | Provide a value: `--entry src/index.ts` |
-| Output directory required | `--outdir` was passed without a value | Provide a value: `--outdir dist` |
-| Tsconfig path required | `--tsconfig` was passed without a value | Provide a value: `--tsconfig tsconfig.build.json` |
-| Type of ... must be boolean | A boolean flag got a non-boolean value | Use `--flag=true`, `--flag false`, or a bare `--flag` (implies `true`) |
-| Format must be cjs, commonjs, esm, both | Invalid `--format` value | Use one of: `cjs`, `commonjs`, `esm`, `both` (`cjs` = `commonjs`; `both` = ESM + CJS) |
-| value must be "true" or "false" (bundle) | Invalid boolean for bundle flags | Use `--check=true|false` |
-| Duplicate declaration failure | Source consolidation produced conflicting top-level declarations | Rename one of the conflicting top-level declarations in your source files — susee **fails fast** instead of renaming automatically; the error includes file and location info |
+| Error info                               | Cause                                                            | Fix                                                                                                                                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| At least one entry required              | No entry found in config or build options                        | Add at least one object to `entryPoints`                                                                                                                                      |
+| Found duplicated export paths/path       | Two entries share the same `exportPath`                          | Give every entry a unique `exportPath` (e.g. `"."`, `"./cli"`)                                                                                                                |
+| Entry file error                         | Entry file does not exist (resolved from cwd)                    | Fix the `entry` path; it must exist on disk. For CLI builds, positional entries must end in `.js`, `.ts`, `.mts`, `.mjs`, `.cjs`, `.cts`, `.tsx`, or `.jsx`                   |
+| Entry point already exists               | A second entry was provided on the CLI                           | Pass only one entry — either positional or `--entry`, never both                                                                                                              |
+| Entry point required                     | `--entry` was passed without a value                             | Provide a value: `--entry src/index.ts`                                                                                                                                       |
+| Output directory required                | `--outdir` was passed without a value                            | Provide a value: `--outdir dist`                                                                                                                                              |
+| Tsconfig path required                   | `--tsconfig` was passed without a value                          | Provide a value: `--tsconfig tsconfig.build.json`                                                                                                                             |
+| Type of ... must be boolean              | A boolean flag got a non-boolean value                           | Use `--flag=true`, `--flag false`, or a bare `--flag` (implies `true`)                                                                                                        |
+| Format must be cjs, commonjs, esm, both  | Invalid `--format` value                                         | Use one of: `cjs`, `commonjs`, `esm`, `both` (`cjs` = `commonjs`; `both` = ESM + CJS)                                                                                         |
+| value must be "true" or "false" (bundle) | Invalid boolean for bundle flags                                 | Use `--check=true                                                                                                                                                             | false` |
+| Duplicate declaration failure            | Source consolidation produced conflicting top-level declarations | Rename one of the conflicting top-level declarations in your source files — susee **fails fast** instead of renaming automatically; the error includes file and location info |
 
 ## Diagnostic Flow
 

@@ -1,7 +1,7 @@
 const configText = (isEsm = true) => {
-  const exportedText = isEsm ? "export default site" : "module.exports = site";
+	const exportedText = isEsm ? "export default site" : "module.exports = site";
 
-  return `/**
+	return `/**
  * @type {import("bagan").Site}
  */
 const site = {

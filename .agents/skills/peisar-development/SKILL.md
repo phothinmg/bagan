@@ -1,4 +1,5 @@
 ---
+
 name: peisar-development
 description: Build, test, and modify Peisar's Rust implementation and native Node.js bindings. Use when changing Markdown parsing, HTML rendering, front matter, YAML handling, or N-API surfaces.
 ---

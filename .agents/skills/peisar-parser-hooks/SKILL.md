@@ -1,4 +1,5 @@
 ---
+
 name: peisar-parser-hooks
 description: Extend Peisar with custom block or inline syntax during parsing in Node.js or Rust. Use for directives, wikilinks, mentions, and syntax that visitors cannot recognize after parsing.
 ---
@@ -24,24 +25,24 @@ const document = new peisar.Peisar("See [[Some Page]].", { fragment: true });
 const zero = { line: 0, column: 0, offset: 0 };
 
 document.use({
-  parseInline([{ rest }]) {
-    if (!rest.startsWith("[[")) return;
-    const close = rest.indexOf("]]");
-    if (close === -1) return;
-    const target = rest.slice(2, close);
-    return {
-      inline: {
-        type: "Link",
-        text: [
-          { type: "Text", value: target, pos: { start: zero, end: zero } },
-        ],
-        url: `/wiki/${target.replaceAll(" ", "_")}`,
-        autolink: false,
-        pos: { start: zero, end: zero },
-      },
-      consumed: close + 2,
-    };
-  },
+	parseInline([{ rest }]) {
+		if (!rest.startsWith("[[")) return;
+		const close = rest.indexOf("]]");
+		if (close === -1) return;
+		const target = rest.slice(2, close);
+		return {
+			inline: {
+				type: "Link",
+				text: [
+					{ type: "Text", value: target, pos: { start: zero, end: zero } },
+				],
+				url: `/wiki/${target.replaceAll(" ", "_")}`,
+				autolink: false,
+				pos: { start: zero, end: zero },
+			},
+			consumed: close + 2,
+		};
+	},
 });
 
 console.log(document.html); // <p>See <a href="/wiki/Some_Page">Some Page</a>.</p>\n

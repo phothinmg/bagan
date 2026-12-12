@@ -1,11 +1,12 @@
 ---
+
 name: susee-contribution
 description: "Contribute to the susee TypeScript bundler repository itself: navigate the src/ architecture (cli, compiler, config, build/bundler, helpers), run local checks with npm run build/lint/fmt, follow the commit-message conventions via scripts/commit.sh, add tests under tests/, keep docs in sync in susee-docs/, and open PRs matching the checklist. Use when modifying the susee codebase, adding CLI flags or config options, or preparing a pull request."
 ---
 
 # Susee Contribution
 
-This skill covers working **on** the susee codebase itself (https://github.com/phothinmg/susee) — not building packages *with* susee (see `susee-build`).
+This skill covers working **on** the susee codebase itself (https://github.com/phothinmg/susee) — not building packages _with_ susee (see `susee-build`).
 
 ## When to Use
 
@@ -16,17 +17,17 @@ This skill covers working **on** the susee codebase itself (https://github.com/p
 
 ## Repository Map
 
-| Path | Responsibility |
-| ---- | -------------- |
-| `src/cli/**` | CLI behavior — argument parsing (`parse_args.ts`), init scaffolding (`init.ts`), lint command (`lint.ts`), help text (`print_help.ts`) |
-| `src/compiler/**` | In-memory TypeScript compilation and JSX handling (`suseeCompiler.ts`, `tsoptions.ts`) |
-| `src/config/index.ts` | Config types, validation, and normalization (`SuSeeConfig` → `BuildOptions`) |
-| `src/build.ts`, `src/bundler.ts` | Build orchestration and bundling |
-| `src/helpers/**` | File system operations and minification |
-| `src/index.ts` | Public API — exports `build`, `suseeBundle`, `SuSeeConfig`, `CheckOptions` |
-| `tests/**` | Tests mirroring the `src/` structure (`cli/`, `compiler/`, `config/`, `helpers/`) |
-| `susee-docs/contents/**` | Documentation site (guide + references) |
-| `scripts/` | `build.sh` (napi/native build), `commit.sh` (interactive commit helper), `install-hooks.sh` |
+| Path                             | Responsibility                                                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/cli/**`                     | CLI behavior — argument parsing (`parse_args.ts`), init scaffolding (`init.ts`), lint command (`lint.ts`), help text (`print_help.ts`) |
+| `src/compiler/**`                | In-memory TypeScript compilation and JSX handling (`suseeCompiler.ts`, `tsoptions.ts`)                                                 |
+| `src/config/index.ts`            | Config types, validation, and normalization (`SuSeeConfig` → `BuildOptions`)                                                           |
+| `src/build.ts`, `src/bundler.ts` | Build orchestration and bundling                                                                                                       |
+| `src/helpers/**`                 | File system operations and minification                                                                                                |
+| `src/index.ts`                   | Public API — exports `build`, `suseeBundle`, `SuSeeConfig`, `CheckOptions`                                                             |
+| `tests/**`                       | Tests mirroring the `src/` structure (`cli/`, `compiler/`, `config/`, `helpers/`)                                                      |
+| `susee-docs/contents/**`         | Documentation site (guide + references)                                                                                                |
+| `scripts/`                       | `build.sh` (napi/native build), `commit.sh` (interactive commit helper), `install-hooks.sh`                                            |
 
 ## Step 1: Set Up
 
@@ -96,17 +97,17 @@ npm run commit
 
 `scripts/commit.sh` interactively prompts for a commit **type** from:
 
-| Emoji | Type |
-| ----- | ---- |
-| ⭐ | feat |
-| 🐛 | bug |
-| 🎨 | modified |
-| 🔒 | security |
-| 👕 | refactor |
-| ⚠️ | deprecated |
-| 🚀 | release |
-| ✅ | tests |
-| 📝 | docs |
+| Emoji | Type       |
+| ----- | ---------- |
+| ⭐    | feat       |
+| 🐛    | bug        |
+| 🎨    | modified   |
+| 🔒    | security   |
+| 👕    | refactor   |
+| ⚠️    | deprecated |
+| 🚀    | release    |
+| ✅    | tests      |
+| 📝    | docs       |
 
 Then it asks for the message and commits as `<emoji type> : <message>`, staging everything (`git add .`) and pushing to `origin/<current-branch>`.
 

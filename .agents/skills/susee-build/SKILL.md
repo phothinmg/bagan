@@ -1,4 +1,5 @@
 ---
+
 name: susee-build
 description: "Build, bundle, and lint TypeScript library packages with the susee bundler. Use when setting up susee.config files, running susee build/bundle/check/init CLI commands, using the programmatic build API, producing dual ESM+CJS library output, or updating package.json exports after a build."
 ---
@@ -44,22 +45,23 @@ Susee discovers config files in the current working directory in this priority o
 import type { SuSeeConfig } from "susee";
 
 const config: SuSeeConfig = {
-  entryPoints: [
-    {
-      entry: "src/index.ts",            // required — entry file path (relative to cwd)
-      exportPath: ".",                  // required — "." for main export or "./sub"
-      format: ["esm", "commonjs"],      // optional, default ["esm"], duplicates removed
-      tsconfigFilePath: undefined,      // optional — custom tsconfig path
-      checks: {                         // optional, all default false
-        checkAnonymous: false,
-        checkDefaultExports: false,
-        checkNpmInstalled: false,
-      },
-      minify: false,                    // optional — false | true | { options: MinifyOptions }
-    },
-  ],
-  outDir: "dist",                       // optional, default "dist"
-  allowUpdatePackageJson: false,        // optional, default false
+	entryPoints: [
+		{
+			entry: "src/index.ts", // required — entry file path (relative to cwd)
+			exportPath: ".", // required — "." for main export or "./sub"
+			format: ["esm", "commonjs"], // optional, default ["esm"], duplicates removed
+			tsconfigFilePath: undefined, // optional — custom tsconfig path
+			checks: {
+				// optional, all default false
+				checkAnonymous: false,
+				checkDefaultExports: false,
+				checkNpmInstalled: false,
+			},
+			minify: false, // optional — false | true | { options: MinifyOptions }
+		},
+	],
+	outDir: "dist", // optional, default "dist"
+	allowUpdatePackageJson: false, // optional, default false
 };
 
 export default config;
@@ -67,15 +69,15 @@ export default config;
 
 Behavior details:
 
-| Field | Behavior |
-| ----- | -------- |
-| `entry` | Must exist on disk (resolved from cwd) or the build exits with code 1 |
-| `exportPath` | Must be unique across `entryPoints`; duplicates fail the build. `"."` outputs to `outDir`; `"./foo"` outputs to `outDir/foo` |
-| `format` | `"esm"` and `"commonjs"` per entry; duplicates are removed during normalization |
-| `tsconfigFilePath` | Priority order: this custom tsconfig → root `tsconfig.json` → susee's default compiler options |
-| `checks` | Lint checks run against the bundled output; all default to `false` |
-| `minify` | `true` for default minification, or `{ options: MinifyOptions }` for custom settings (runs the `oxc-minify` minifier over emitted JS) |
-| `allowUpdatePackageJson` | When `true`, susee updates `package.json` `exports`, `main`, `module`, and `types` fields after build output is generated |
+| Field                    | Behavior                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `entry`                  | Must exist on disk (resolved from cwd) or the build exits with code 1                                                                 |
+| `exportPath`             | Must be unique across `entryPoints`; duplicates fail the build. `"."` outputs to `outDir`; `"./foo"` outputs to `outDir/foo`          |
+| `format`                 | `"esm"` and `"commonjs"` per entry; duplicates are removed during normalization                                                       |
+| `tsconfigFilePath`       | Priority order: this custom tsconfig → root `tsconfig.json` → susee's default compiler options                                        |
+| `checks`                 | Lint checks run against the bundled output; all default to `false`                                                                    |
+| `minify`                 | `true` for default minification, or `{ options: MinifyOptions }` for custom settings (runs the `oxc-minify` minifier over emitted JS) |
+| `allowUpdatePackageJson` | When `true`, susee updates `package.json` `exports`, `main`, `module`, and `types` fields after build output is generated             |
 
 ## Step 2: Run the Build
 
@@ -151,15 +153,15 @@ The `susee` package exports `build` and `suseeBundle`, plus the `SuSeeConfig` an
 import { build } from "susee";
 
 await build({
-  entryPoints: [
-    {
-      entry: "src/index.ts",
-      exportPath: ".",
-      format: ["esm", "commonjs"],
-    },
-  ],
-  outDir: "dist",
-  allowUpdatePackageJson: false,
+	entryPoints: [
+		{
+			entry: "src/index.ts",
+			exportPath: ".",
+			format: ["esm", "commonjs"],
+		},
+	],
+	outDir: "dist",
+	allowUpdatePackageJson: false,
 });
 ```
 

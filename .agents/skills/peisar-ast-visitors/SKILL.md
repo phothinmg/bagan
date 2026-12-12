@@ -1,4 +1,5 @@
 ---
+
 name: peisar-ast-visitors
 description: Transform Peisar's parsed Markdown AST in Node.js or Rust. Use when rewriting, inserting, removing, or inspecting nodes after parsing and before rendering.
 ---
@@ -18,12 +19,12 @@ const { peisar } = require("peisar");
 
 const document = new peisar.Peisar("# Hello", { fragment: true });
 document.use({
-  visitBlock([block]) {
-    if (block.type === "Heading") {
-      return { replaceWith: [{ ...block, level: 2 }] };
-    }
-    return { recurse: true };
-  },
+	visitBlock([block]) {
+		if (block.type === "Heading") {
+			return { replaceWith: [{ ...block, level: 2 }] };
+		}
+		return { recurse: true };
+	},
 });
 
 console.log(document.html); // <h2>Hello</h2>\n

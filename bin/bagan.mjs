@@ -25,17 +25,17 @@ const command = process.argv[2] ?? "init";
 const builder = new SiteBuilder();
 
 if (command === "build") {
-  await builder.build();
+	await builder.build();
 } else if (command === "dev") {
-  await builder.dev();
+	await builder.dev();
 } else if (command === "init") {
-  if (existsSync(configFilePath)) {
-    await unlink(configFilePath);
-  }
-  const txt = configText(isEsm);
-  await writeFile(configFilePath, txt);
+	if (existsSync(configFilePath)) {
+		await unlink(configFilePath);
+	}
+	const txt = configText(isEsm);
+	await writeFile(configFilePath, txt);
 } else {
-  throw new Error(
-    `[${tcolor.magenta("error")}] : Unknown command "${command}". Use ${tcolor.cyan("build")},${tcolor.cyan("dev")} or ${tcolor.cyan("init")}.`,
-  );
+	throw new Error(
+		`[${tcolor.magenta("error")}] : Unknown command "${command}". Use ${tcolor.cyan("build")},${tcolor.cyan("dev")} or ${tcolor.cyan("init")}.`,
+	);
 }
