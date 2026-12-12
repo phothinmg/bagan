@@ -53,6 +53,7 @@ type Site = Config & {
   plugins?: SitePlugin[] | undefined;
   theme?: ThemeConfig | undefined;
   devServer?: DevServer | undefined;
+  pagefindSearch?: boolean | undefined;
 } & Record<string, any>;
 
 type ResolvedSite = ResolvedConfig & {
@@ -64,6 +65,7 @@ type ResolvedSite = ResolvedConfig & {
   plugins: SitePlugin[];
   theme: ResolvedThemeConfig;
   devServer: ResolvedDevServer;
+  pagefindSearch: boolean;
 } & Record<string, any>;
 
 const resolveDevServer = (dev?: DevServer): ResolvedDevServer => {
@@ -98,6 +100,7 @@ const resolveConfig = (site?: Site): ResolvedSite => {
     theme: resolveThemeConfig(site?.theme),
     devServer: resolveDevServer(site?.devServer),
     plugins: site?.plugins ?? ([] as SitePlugin[]),
+    pagefindSearch: site?.pagefindSearch ?? true,
   };
   if (site) {
     const {
@@ -113,6 +116,7 @@ const resolveConfig = (site?: Site): ResolvedSite => {
       theme,
       devServer,
       plugins,
+      pagefindSearch,
       ...rest
     } = site;
     siteResult = { ...defConfig, ...rest };

@@ -37,7 +37,7 @@ test("serves nested pages and assets with URL separators", { timeout: 90000 }, a
     "package.json": JSON.stringify({ type: "commonjs" }),
     "theme/layouts/default.html": "<html><body>{{ content }}</body></html>",
     "theme/includes/placeholder.html": "",
-    "source/index.html": "---\nlayout: default\n---\nRoot page",
+    "source/index.html": '---\nlayout: default\n---\nRoot page <div id="crafts">Crafts</div>',
     "source/about.html": "---\nlayout: default\n---\nAbout page",
     "source/docs/guide/index.html": "---\nlayout: default\n---\nGuide index",
     "source/docs/guide/topic.html": "---\nlayout: default\n---\nGuide topic",
@@ -47,7 +47,8 @@ test("serves nested pages and assets with URL separators", { timeout: 90000 }, a
     "public/images/my icons/icon.svg": "<svg>spaced</svg>",
   };
   const port = await availablePort();
-  files["site.config.cjs"] = `module.exports = { devServer: { port: ${port} } };`;
+  files["site.config.cjs"] =
+    `module.exports = { baseUrl: "foo", devServer: { port: ${port} } };`;
   for (const [name, content] of Object.entries(files)) {
     const target = path.join(root, ...name.split("/"));
     await mkdir(path.dirname(target), { recursive: true });
@@ -82,14 +83,16 @@ test("serves nested pages and assets with URL separators", { timeout: 90000 }, a
   await ready;
 
   for (const [url, expected] of [
-    ["/", "Root page"],
-    ["/about", "About page"],
-    ["/docs/guide", "Guide index"],
-    ["/docs/guide/topic", "Guide topic"],
-    ["/docs/my%20guide/topic", "Spaced topic"],
-    ["/js/nested/app.js", "nested script"],
-    ["/images/nested/icon.svg", "<svg></svg>"],
-    ["/images/my%20icons/icon.svg", "<svg>spaced</svg>"],
+    ["/foo", "Root page"],
+    ["/foo/", 'id="crafts"'],
+    ["/foo/#crafts", 'id="crafts"'],
+    ["/foo/about", "About page"],
+    ["/foo/docs/guide", "Guide index"],
+    ["/foo/docs/guide/topic", "Guide topic"],
+    ["/foo/docs/my%20guide/topic", "Spaced topic"],
+    ["/foo/js/nested/app.js", "nested script"],
+    ["/foo/images/nested/icon.svg", "<svg></svg>"],
+    ["/foo/images/my%20icons/icon.svg", "<svg>spaced</svg>"],
   ]) {
     const response = await fetch(`http://127.0.0.1:${port}${url}`);
     assert.equal(response.status, 200, `${url} should be served`);

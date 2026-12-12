@@ -40,7 +40,7 @@ class SiteBuilder {
   private sassNode: SassCss | undefined = undefined;
   private sassMapNode: SassCssMap | undefined = undefined;
 
-  async init() {
+  private async init() {
     if (this.initialized) return;
 
     this.config = await loadConfig();
@@ -69,7 +69,7 @@ class SiteBuilder {
     await writeSiteCache(this.templateCacheFilePath, this.templates);
     this.initialized = true;
   }
-  async collect() {
+  private async collect() {
     const site_data =
       (await readSiteCache(this.dataCacheFilePath)) ?? this.siteData;
     const liquid_template =
@@ -87,7 +87,7 @@ class SiteBuilder {
     const obj = await this.collect();
     await writeSiteCache(this.siteCacheFilePath, obj);
   }
-  async watcher(onTreeChange?: (tree: Tree) => void) {
+  private async watcher(onTreeChange?: (tree: Tree) => void) {
     await this.init();
     await this.writeSiteCache();
     const watchPaths = [
@@ -175,13 +175,17 @@ class SiteBuilder {
     let handler: DevHandlerCallback;
     const liveReloadClients: Set<any> = new Set();
     const w = await this.watcher((tree) => {
-      handler = devHandler(tree);
+      handler = devHandler(tree, this.site);
       for (const client of liveReloadClients) {
         client.write("event: reload\ndata: changed\n\n");
       }
     });
-    handler = devHandler(await readSiteCache(this.siteCacheFilePath));
+    handler = devHandler(
+      await readSiteCache(this.siteCacheFilePath),
+      this.site,
+    );
     w.startWatch();
+    console.info(`${tcolor.bold("Ready to watch for changes.")}`);
     const server = http.createServer(async (req, res) => {
       const pathname = req.url?.split("?", 1)[0];
       if (req.method === "GET" && pathname === "/__dev/events") {
@@ -200,23 +204,28 @@ class SiteBuilder {
     });
     const port = this.site.devServer.port;
     const host = this.site.devServer.host;
+    const serverUrl =
+      this.site.baseUrl === "/"
+        ? `http://${host}:${port}`
+        : `http://${host}:${port}/${this.site.baseUrl}`;
     server.listen(port, () => {
-      console.log(`Dev server is running at : http://${host}:${port}`);
+      console.log(`Dev server is running at : ${tcolor.cyan(serverUrl)}`);
+      console.log(`Press ${tcolor.bold("Ctrl C")} to stop server.`);
     });
     process.on("SIGINT", () => {
-      console.log("\nStopping server...");
+      console.log(tcolor.dim("\nStopping server..."));
       w.stopWatch();
       for (const client of liveReloadClients) client.end();
       liveReloadClients.clear();
       // Stop accepting new connections
       server.close(() => {
-        console.log("Server stopped.");
+        console.log(tcolor.dim("Server stopped."));
         process.exit(0); // Exit the process cleanly
       });
 
       // Force exit if connections hang for more than 5 seconds
       setTimeout(() => {
-        console.error("Forcing shutdown...");
+        console.error(tcolor.dim("Forcing shutdown..."));
         process.exit(1);
       }, 5000).unref();
     });

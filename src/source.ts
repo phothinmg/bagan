@@ -3,7 +3,12 @@ import path from "node:path";
 import tcolor from "@suseejs/color";
 import { peisar } from "peisar";
 import { PeisarLiquid } from "peisar-liquid";
-import { parseJson, relativeUrl, strDate } from "./built-in/liquid.js";
+import {
+  parseJson,
+  relativeUrl,
+  strDate,
+  pagefindConfig,
+} from "./built-in/liquid.js";
 import type {
   ResolvedSite,
   SitePlugin,
@@ -22,6 +27,7 @@ type SourceObject = {
   type: "source";
   layout: string;
   url: string;
+  slug: string;
   inputFilePath: string;
   outputFilePath: string;
   content: string;
@@ -44,7 +50,12 @@ type ObjectToRender = (Omit<SourceObject, "content"> & {
 })[];
 
 // =======================================================================//
-const builtInPlugins: SitePlugin[] = [relativeUrl, parseJson, strDate];
+const builtInPlugins: SitePlugin[] = [
+  relativeUrl,
+  parseJson,
+  strDate,
+  pagefindConfig,
+];
 // =======================================================================//
 
 async function getSourceFiles(site: ResolvedSite) {
@@ -78,18 +89,30 @@ const parseSource = async (file: string, site: ResolvedSite) => {
   const urlBasePath = pathToUrlPath(basePath);
   // ---------------------------------------------------------------
   let url = "";
+  let slug = "";
   let outFilePath = "";
   if (basePath === "." && fileName === "index") {
     url = "/";
+    slug = site.baseUrl === "/" ? "/" : `/${site.baseUrl}`;
     outFilePath = path.join(out_dir, "index.html");
   } else if (basePath === "." && fileName !== "index") {
     url = `/${fileName}`;
+    slug =
+      site.baseUrl === "/" ? `/${fileName}` : `/${site.baseUrl}/${fileName}`;
     outFilePath = path.join(out_dir, fileName, "index.html");
   } else if (basePath !== "." && fileName === "index") {
     url = `/${urlBasePath}`;
+    slug =
+      site.baseUrl === "/"
+        ? `/${urlBasePath}`
+        : `/${site.baseUrl}/${urlBasePath}`;
     outFilePath = path.join(out_dir, basePath, "index.html");
   } else {
     url = `/${urlBasePath}/${fileName}`;
+    slug =
+      site.baseUrl === "/"
+        ? `/${urlBasePath}/${fileName}`
+        : `/${site.baseUrl}/${urlBasePath}/${fileName}`;
     outFilePath = path.join(out_dir, basePath, fileName, "index.html");
   }
   //---------------------------------------------------------------------
@@ -110,6 +133,7 @@ const parseSource = async (file: string, site: ResolvedSite) => {
     rawData,
     cleanContent: content,
     url,
+    slug,
     outFilePath,
     inputFilePath,
     type: "source",
@@ -220,6 +244,7 @@ async function parseSourceFiles(
       inputFilePath: parsed.inputFilePath,
       outputFilePath: parsed.outFilePath,
       url: parsed.url,
+      slug: parsed.slug,
       isLiquid: parsed.isLiquid,
       type: "source",
       layout: parsed.layout,
@@ -243,6 +268,7 @@ async function parseSourceFiles(
       type: obj.type,
       layout: obj.layout,
       url: obj.url,
+      slug: obj.slug,
       inputFilePath: obj.inputFilePath,
       outputFilePath: obj.outputFilePath,
       content,
@@ -250,13 +276,17 @@ async function parseSourceFiles(
       mimeType: obj.mimeType,
     });
   }
-  const pf = await getPagefindObject(site, sourceObjects);
-  if (pf) {
-    const pf_index = pf.index;
-    const result = [...sourceObjects, ...pf.objects];
-    // Free memory in the background Rust binary when rebuilding
-    await pf_index.deleteIndex();
-    return result;
+  if (site.pagefindSearch) {
+    const pf = await getPagefindObject(site, sourceObjects);
+    if (pf) {
+      const pf_index = pf.index;
+      const result = [...sourceObjects, ...pf.objects];
+      // Free memory in the background Rust binary when rebuilding
+      await pf_index.deleteIndex();
+      return result;
+    } else {
+      return sourceObjects;
+    }
   } else {
     return sourceObjects;
   }
