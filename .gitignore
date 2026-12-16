@@ -9,3 +9,8 @@ _site
 .site_cache
 
 site.config.mjs
+
+
+# Added by cargo
+
+/target

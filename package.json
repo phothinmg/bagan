@@ -22,7 +22,7 @@
     "bagan": "bin/bagan.mjs"
   },
   "scripts": {
-    "lint": "biome check src --write",
+    "lint": "biome check nodejs --write",
     "fmt": "biome format --write",
     "build": "susee build",
     "test": "npm run build && node --test tests/dev-server.test.mjs"
