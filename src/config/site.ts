@@ -7,6 +7,7 @@ import {
   resolveThemeConfig,
   type ThemeConfig,
 } from "./theme.js";
+import type { Tree } from "../tree.js";
 
 type DevServer = {
   host?: string;
@@ -32,10 +33,32 @@ type ResolvedConfig = {
   baseUrl: string;
 } & Record<string, any>;
 
-type SitePlugin = {
-  markdown?: (site: ResolvedConfig) => peisar.PeisarPlugin[];
-  liquid?: (site: ResolvedConfig) => PeisarLiquidPlugin;
+type LocalPlugin = {
+  type: "local";
+  async: boolean;
+  markdown?: (
+    site: ResolvedConfig,
+  ) => peisar.PeisarPlugin[] | Promise<peisar.PeisarPlugin[]>;
+  liquid?: (
+    site: ResolvedConfig,
+  ) => PeisarLiquidPlugin | Promise<PeisarLiquidPlugin>;
+  hook?: (site: ResolvedConfig, tree: Tree) => Tree | Promise<Tree>;
 };
+type NpmPlugin = {
+  type: "npm";
+  name?: string;
+  version?: string;
+  async: boolean;
+  markdown?: (
+    site: ResolvedConfig,
+  ) => peisar.PeisarPlugin[] | Promise<peisar.PeisarPlugin[]>;
+  liquid?: (
+    site: ResolvedConfig,
+  ) => PeisarLiquidPlugin | Promise<PeisarLiquidPlugin>;
+  hook?: (site: ResolvedConfig, tree: Tree) => Tree | Promise<Tree>;
+  assetsFiles?: string[];
+};
+type SitePlugin = LocalPlugin | NpmPlugin;
 type SitePluginFactory = (...args: any[]) => SitePlugin;
 type BaganPlugin = SitePlugin | SitePluginFactory;
 

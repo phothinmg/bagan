@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import tcolor from "@suseejs/color";
 import { peisar } from "peisar";
-import { PeisarLiquid } from "peisar-liquid";
+import { PeisarLiquid, type PeisarLiquidPlugin } from "peisar-liquid";
 import { liquidPlugins } from "./built-in/liquid.js";
 import type {
   ResolvedConfig,
@@ -14,15 +14,15 @@ import type { DataObject } from "./data.js";
 import { liquidExtensions, markdownExtensions } from "./extensions.js";
 import { isValidDir } from "./file-system.js";
 import { matter } from "./matter.js";
-import { getPagefindObject, type PageFindObject } from "./pagefind.js";
 import { pathToUrlPath } from "./path-url.js";
 import type { TemplateObject } from "./templates.js";
+import { pagefindPlugin } from "./built-in/pagefind.js";
 
 type SourceObject = {
   type: "source";
   layout: string;
   url: string;
-  slug: string;
+  devSlug: string;
   inputFilePath: string;
   outputFilePath: string;
   content: string;
@@ -45,7 +45,7 @@ type ObjectToRender = (Omit<SourceObject, "content"> & {
 })[];
 
 // =======================================================================//
-const builtInPlugins: BaganPlugin[] = [liquidPlugins];
+const builtInPlugins: BaganPlugin[] = [liquidPlugins, pagefindPlugin];
 // =======================================================================//
 
 async function getSourceFiles(site: ResolvedSite) {
@@ -131,14 +131,14 @@ const parseSource = async (file: string, site: ResolvedSite) => {
   };
 };
 
-const parseContent = (
+const parseContent = async (
   site: ResolvedSite,
   rawContent: string,
   cleanContent: string,
   url: string,
   isLiquid: boolean,
   rawData?: string,
-): string => {
+) => {
   if (isLiquid) {
     if (rawData) {
       return `---\n${rawData}\nurl: ${url}\n---\n${cleanContent}`;
@@ -158,7 +158,13 @@ const parseContent = (
           plugin = plugin();
         }
         if (plugin.markdown) {
-          const ps = plugin.markdown(site);
+          let ps: peisar.PeisarPlugin[] = [];
+          if (plugin.async) {
+            ps = await plugin.markdown(site);
+          } else {
+            ps = plugin.markdown(site) as peisar.PeisarPlugin[];
+          }
+
           for (const p of ps) {
             pei.use(p);
           }
@@ -172,7 +178,12 @@ const parseContent = (
           plugin = plugin();
         }
         if (plugin.markdown) {
-          const ps = plugin.markdown(site);
+          let ps: peisar.PeisarPlugin[] = [];
+          if (plugin.async) {
+            ps = await plugin.markdown(site);
+          } else {
+            ps = plugin.markdown(site) as peisar.PeisarPlugin[];
+          }
           for (const p of ps) {
             pei.use(p);
           }
@@ -188,7 +199,7 @@ const parseContent = (
   }
 };
 
-const createEngine = (site: ResolvedSite, templates: TemplateObject) => {
+const createEngine = async (site: ResolvedSite, templates: TemplateObject) => {
   const engine = new PeisarLiquid("LoaderFirst");
   engine.registerPartialLoader(
     async (name) => templates.includes[name] as string,
@@ -203,7 +214,13 @@ const createEngine = (site: ResolvedSite, templates: TemplateObject) => {
         plugin = plugin();
       }
       if (plugin.liquid) {
-        engine.use(plugin.liquid(site));
+        let p = {} as PeisarLiquidPlugin;
+        if (plugin.async) {
+          p = await plugin.liquid(site);
+        } else {
+          p = plugin.liquid(site) as PeisarLiquidPlugin;
+        }
+        engine.use(p);
       }
     }
   }
@@ -214,7 +231,13 @@ const createEngine = (site: ResolvedSite, templates: TemplateObject) => {
         plugin = plugin();
       }
       if (plugin.liquid) {
-        engine.use(plugin.liquid(site));
+        let p = {} as PeisarLiquidPlugin;
+        if (plugin.async) {
+          p = await plugin.liquid(site);
+        } else {
+          p = plugin.liquid(site) as PeisarLiquidPlugin;
+        }
+        engine.use(p);
       }
     }
   }
@@ -226,7 +249,7 @@ async function parseSourceFiles(
   site: ResolvedSite,
   siteData: DataObject,
   templates: TemplateObject,
-): Promise<(SourceObject | PageFindObject)[]> {
+): Promise<SourceObject[]> {
   const sourceObjects: SourceObject[] = [];
   const layoutObjects: LayoutsContext = {};
   const objectToRender: ObjectToRender = [];
@@ -240,7 +263,7 @@ async function parseSourceFiles(
       layoutObjects[parsed.layout] = [parsed.fileData];
     }
 
-    const contentToRender = parseContent(
+    const contentToRender = await parseContent(
       site,
       parsed.rawContent,
       parsed.cleanContent,
@@ -252,7 +275,7 @@ async function parseSourceFiles(
       inputFilePath: parsed.inputFilePath,
       outputFilePath: parsed.outFilePath,
       url: parsed.url,
-      slug: parsed.slug,
+      devSlug: parsed.slug,
       isLiquid: parsed.isLiquid,
       type: "source",
       layout: parsed.layout,
@@ -269,14 +292,14 @@ async function parseSourceFiles(
       layout: { ...layoutObjects },
     },
   };
-  const engine = createEngine(site, templates);
+  const engine = await createEngine(site, templates);
   for (const obj of objectToRender) {
     const content = await engine.render(obj.contentToRender, context);
     sourceObjects.push({
       type: obj.type,
       layout: obj.layout,
       url: obj.url,
-      slug: obj.slug,
+      devSlug: obj.devSlug,
       inputFilePath: obj.inputFilePath,
       outputFilePath: obj.outputFilePath,
       content,
@@ -284,20 +307,21 @@ async function parseSourceFiles(
       mimeType: obj.mimeType,
     });
   }
-  if (site.pagefindSearch) {
-    const pf = await getPagefindObject(site, sourceObjects);
-    if (pf) {
-      const pf_index = pf.index;
-      const result = [...sourceObjects, ...pf.objects];
-      // Free memory in the background Rust binary when rebuilding
-      await pf_index.deleteIndex();
-      return result;
-    } else {
-      return sourceObjects;
-    }
-  } else {
-    return sourceObjects;
-  }
+  // if (site.pagefindSearch) {
+  //   const pf = await getPagefindObject(site, sourceObjects);
+  //   if (pf) {
+  //     const pf_index = pf.index;
+  //     const result = [...sourceObjects, ...pf.objects];
+  //     // Free memory in the background Rust binary when rebuilding
+  //     await pf_index.deleteIndex();
+  //     return result;
+  //   } else {
+  //     return sourceObjects;
+  //   }
+  // } else {
+  //   return sourceObjects;
+  // }
+  return sourceObjects;
 }
 
 export type { SourceObject };

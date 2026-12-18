@@ -9,7 +9,6 @@ import {
   type ResolvedSite,
   resolveConfig,
   type Site,
-  type SitePlugin,
   type BaganPlugin,
 } from "./site.js";
 
@@ -45,5 +44,5 @@ async function loadConfig(): Promise<{
   return { config, configFile };
 }
 
-export type { ResolvedConfig, ResolvedSite, Site, SitePlugin, BaganPlugin };
+export type { ResolvedConfig, ResolvedSite, Site, BaganPlugin };
 export { getResolvedConfigForContext, loadConfig };

@@ -1,6 +1,8 @@
 import type { BaganPlugin } from "../config/index.js";
 
 const liquidPlugins: BaganPlugin = {
+  type: "local",
+  async: false,
   liquid(site) {
     return (liquid) => {
       // 1. relative_url
@@ -36,13 +38,6 @@ const liquidPlugins: BaganPlugin = {
         return input;
       });
       // 4. pagefind_config
-      liquid.registerTag("pagefind_config", () => {
-        const bundle_path =
-          site.baseUrl === "/" ? "/pagefind/" : `/${site.baseUrl}/pagefind/`;
-        const base_url = site.baseUrl === "/" ? "/" : `/${site.baseUrl}`;
-
-        return `<pagefind-config bundle-path="${bundle_path}" base-url="${base_url}"></pagefind-config>`;
-      });
     };
   },
 };
