@@ -3,12 +3,8 @@ import path from "node:path";
 import tcolor from "@suseejs/color";
 import { peisar } from "peisar";
 import { PeisarLiquid, type PeisarLiquidPlugin } from "peisar-liquid";
-import { liquidPlugins } from "./built-in/liquid.js";
-import type {
-	BaganPlugin,
-	ResolvedConfig,
-	ResolvedSite,
-} from "./config/index.js";
+import { builtInPlugins } from "./built-in/index.js";
+import type { ResolvedConfig, ResolvedSite } from "./config/index.js";
 import { getResolvedConfigForContext } from "./config/index.js";
 import type { DataObject } from "./data.js";
 import { liquidExtensions, markdownExtensions } from "./extensions.js";
@@ -42,10 +38,6 @@ type SiteContext = {
 type ObjectToRender = (Omit<SourceObject, "content"> & {
 	contentToRender: string;
 })[];
-
-// =======================================================================//
-const builtInPlugins: BaganPlugin[] = [liquidPlugins];
-// =======================================================================//
 
 async function getSourceFiles(site: ResolvedSite) {
 	let files: string[] = [];
@@ -306,20 +298,6 @@ async function parseSourceFiles(
 			mimeType: obj.mimeType,
 		});
 	}
-	// if (site.pagefindSearch) {
-	//   const pf = await getPagefindObject(site, sourceObjects);
-	//   if (pf) {
-	//     const pf_index = pf.index;
-	//     const result = [...sourceObjects, ...pf.objects];
-	//     // Free memory in the background Rust binary when rebuilding
-	//     await pf_index.deleteIndex();
-	//     return result;
-	//   } else {
-	//     return sourceObjects;
-	//   }
-	// } else {
-	//   return sourceObjects;
-	// }
 	return sourceObjects;
 }
 
