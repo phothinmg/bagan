@@ -1,18 +1,18 @@
 {
-  "files.associations": {
-    "*.html": "liquid"
-  },
-  "[liquid]": {
-    "editor.defaultFormatter": "sissel.shopify-liquid",
-    "editor.formatOnSave": true
-  },
-  "cSpell.words": [
-    "bagan",
-    "mdwn",
-    "mkdn",
-    "mkdown",
-    "noyalib",
-    "Peekable",
-    "SCCH"
-  ]
+	"files.associations": {
+		"*.html": "liquid"
+	},
+	"[liquid]": {
+		"editor.defaultFormatter": "sissel.shopify-liquid",
+		"editor.formatOnSave": true
+	},
+	"cSpell.words": [
+		"bagan",
+		"mdwn",
+		"mkdn",
+		"mkdown",
+		"noyalib",
+		"Peekable",
+		"SCCH"
+	]
 }

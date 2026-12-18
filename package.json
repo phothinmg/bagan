@@ -22,7 +22,7 @@
     "bagan": "bin/bagan.mjs"
   },
   "scripts": {
-    "lint": "biome check nodejs --write",
+    "lint": "biome check src --write",
     "fmt": "biome format --write",
     "build": "susee build",
     "test": "npm run build && node --test tests/dev-server.test.mjs"
@@ -32,7 +32,6 @@
     "@suseejs/color": "^0.1.0"
   },
   "peerDependencies": {
-    "pagefind": "^1.6.0",
     "peisar": "^2.2.1",
     "peisar-liquid": "^1.2.0",
     "peisar-sass": "^1.0.1",
@@ -44,7 +43,6 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^26.6.11",
-    "pagefind": "^1.6.0",
     "peisar-liquid": "^1.2.0",
     "peisar-sass": "^1.0.1",
     "peisar-utils": "^1.0.1",

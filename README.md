@@ -50,15 +50,15 @@ set site details and customize paths. For example:
 
 ```js
 const site = {
-  title: "My Site",
-  description: "A short description of my site",
-  author: "Site Author",
-  baseUrl: "/",
-  pagefindSearch: true,
-  devServer: {
-    host: "127.0.0.1",
-    port: 3838,
-  },
+	title: "My Site",
+	description: "A short description of my site",
+	author: "Site Author",
+	baseUrl: "/",
+	pagefindSearch: true,
+	devServer: {
+		host: "127.0.0.1",
+		port: 3838,
+	},
 };
 
 export default site;
@@ -68,19 +68,19 @@ For a CommonJS project, replace the final line with
 `module.exports = site;`. The title, description, author, base URL, directories,
 development server, and search setting are configurable. Defaults include:
 
-| Setting | Default |
-| --- | --- |
-| `title` | `"SSG Site"` |
-| `description`, `author` | `""` |
-| `baseUrl` | `"/"` |
-| `sourceDir` | `"source"` |
-| `assetsDir` | `"public"` |
-| `dataDir` | `"data"` |
-| `outDir` | `"_site"` |
-| `cacheDir` | `".site_cache"` |
-| `devServer.host` | `"127.0.0.1"` |
-| `devServer.port` | `3838` |
-| `pagefindSearch` | `true` |
+| Setting                 | Default         |
+| ----------------------- | --------------- |
+| `title`                 | `"SSG Site"`    |
+| `description`, `author` | `""`            |
+| `baseUrl`               | `"/"`           |
+| `sourceDir`             | `"source"`      |
+| `assetsDir`             | `"public"`      |
+| `dataDir`               | `"data"`        |
+| `outDir`                | `"_site"`       |
+| `cacheDir`              | `".site_cache"` |
+| `devServer.host`        | `"127.0.0.1"`   |
+| `devServer.port`        | `3838`          |
+| `pagefindSearch`        | `true`          |
 
 ## Project structure
 

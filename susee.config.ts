@@ -9,7 +9,7 @@ const config: SuSeeConfig = {
     // --------------------------------------------
     {
       // (required) Entry file path.
-      entry: "nodejs/index.ts", // replace with your entry file
+      entry: "src/index.ts", // replace with your entry file
       // (required) Export path for this entry.
       exportPath: ".", // "." stands for the main export path and can be set to "./foo", "./bar", etc.
       // (optional) Output module formats ["commonjs"] or ["esm", "commonjs"], default: ["esm"].
