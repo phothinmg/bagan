@@ -2,60 +2,30 @@ import fs from "node:fs";
 import path from "node:path";
 import tcolor from "@suseejs/color";
 import { peisar } from "peisar";
-import { PeisarLiquid, type PeisarLiquidPlugin } from "peisar-liquid";
-import { builtInPlugins } from "./built-in/index.js";
-import type { ResolvedConfig, ResolvedSite } from "./config/index.js";
-import { getResolvedConfigForContext } from "./config/index.js";
-import type { DataObject } from "./data.js";
-import { liquidExtensions, markdownExtensions } from "./extensions.js";
-import { isValidDir } from "./file-system.js";
+import { PeisarLiquid } from "peisar-liquid";
+import type { ResolvedConfig, ResolvedSite } from "../config/index.js";
+import { getResolvedConfigForContext } from "../config/index.js";
+import type { DataObject } from "../data/index.js";
+import { liquidExtensions, loadSourceFiles } from "../file-system/index.js";
+import {
+	builtinPlugins,
+	parseLiquidPlugin,
+	parseMarkdownPlugin,
+} from "../plugin/index.js";
+import type { TemplateObject } from "../theme/index.js";
 import { matter } from "./matter.js";
+import type { SourceObject } from "./nodes.js";
 import { pathToUrlPath } from "./path-url.js";
-import type { TemplateObject } from "./templates.js";
 
-type SourceObject = {
-	type: "source";
-	layout: string;
-	url: string;
-	devSlug: string;
-	inputFilePath: string;
-	outputFilePath: string;
-	content: string;
-	isLiquid: boolean;
-	mimeType: string;
-};
-
-type LayoutsContext = Record<string, Record<string, any>>;
-
+type LayoutsContext = Record<string, any>;
 type SiteContext = {
 	site: ResolvedConfig & {
 		data: DataObject;
-	} & {
-		layout: LayoutsContext;
-	};
+	} & LayoutsContext;
 };
-
 type ObjectToRender = (Omit<SourceObject, "content"> & {
 	contentToRender: string;
 })[];
-
-async function getSourceFiles(site: ResolvedSite) {
-	let files: string[] = [];
-	const exts = [...markdownExtensions, ...liquidExtensions];
-	const sourceDir = site.sourceDir;
-	if (isValidDir(sourceDir, true, "Source Directory")) {
-		const entries = await fs.promises.readdir(sourceDir, {
-			recursive: true,
-			withFileTypes: true,
-		});
-		files = entries
-			.filter((en) => en.isFile())
-			.filter((e) => exts.includes(path.extname(e.name)))
-			.map((f) => path.join(f.parentPath, f.name));
-	}
-
-	return files;
-}
 
 const parseSource = async (file: string, site: ResolvedSite) => {
 	const out_dir = site.outDir;
@@ -101,7 +71,7 @@ const parseSource = async (file: string, site: ResolvedSite) => {
 	const { data, rawData, content } = matter(rawContent);
 	if (!data?.layout) {
 		console.error(
-			`[${tcolor.magenta("error")}] : Source file ${relPath} has not frontmatter layout property.It is required.`,
+			`[${tcolor.magenta("error")}]: Source file ${relPath} is missing the required "${tcolor.cyan("layout")}" frontmatter property.`,
 		);
 		process.exit(1);
 	}
@@ -137,49 +107,18 @@ const parseContent = async (
 			return `---\nurl: ${url}\n---\n${cleanContent}`;
 		}
 	} else {
-		const pei = new peisar.Peisar(rawContent, {
+		let pei = new peisar.Peisar(rawContent, {
 			fragment: true,
 			headingIds: true,
 			gfm: true,
 			kramdown: true,
 		});
-		if (builtInPlugins.length > 0) {
-			for (let plugin of builtInPlugins) {
-				if (typeof plugin === "function") {
-					plugin = plugin();
-				}
-				if (plugin.markdown) {
-					let ps: peisar.PeisarPlugin[] = [];
-					if (plugin.async) {
-						ps = await plugin.markdown(site);
-					} else {
-						ps = plugin.markdown(site) as peisar.PeisarPlugin[];
-					}
-
-					for (const p of ps) {
-						pei.use(p);
-					}
-				}
-			}
+		if (builtinPlugins.length > 0) {
+			pei = await parseMarkdownPlugin(builtinPlugins, pei, site);
 		}
 		//-----------------
 		if (site.plugins.length > 0) {
-			for (let plugin of site.plugins) {
-				if (typeof plugin === "function") {
-					plugin = plugin();
-				}
-				if (plugin.markdown) {
-					let ps: peisar.PeisarPlugin[] = [];
-					if (plugin.async) {
-						ps = await plugin.markdown(site);
-					} else {
-						ps = plugin.markdown(site) as peisar.PeisarPlugin[];
-					}
-					for (const p of ps) {
-						pei.use(p);
-					}
-				}
-			}
+			pei = await parseMarkdownPlugin(site.plugins, pei, site);
 		}
 		// --------------------------
 		if (pei.frontmatter.frontmatterType !== "Empty") {
@@ -191,7 +130,7 @@ const parseContent = async (
 };
 
 const createEngine = async (site: ResolvedSite, templates: TemplateObject) => {
-	const engine = new PeisarLiquid("LoaderFirst");
+	let engine = new PeisarLiquid("LoaderFirst");
 	engine.registerPartialLoader(
 		async (name) => templates.includes[name] as string,
 	);
@@ -199,44 +138,17 @@ const createEngine = async (site: ResolvedSite, templates: TemplateObject) => {
 		async (name) => templates.layouts[name] as string,
 	);
 	// -----------------------------------------------
-	if (builtInPlugins.length > 0) {
-		for (let plugin of builtInPlugins) {
-			if (typeof plugin === "function") {
-				plugin = plugin();
-			}
-			if (plugin.liquid) {
-				let p = {} as PeisarLiquidPlugin;
-				if (plugin.async) {
-					p = await plugin.liquid(site);
-				} else {
-					p = plugin.liquid(site) as PeisarLiquidPlugin;
-				}
-				engine.use(p);
-			}
-		}
+	if (builtinPlugins.length > 0) {
+		engine = await parseLiquidPlugin(builtinPlugins, engine, site);
 	}
 	//-----------------
 	if (site.plugins.length > 0) {
-		for (let plugin of site.plugins) {
-			if (typeof plugin === "function") {
-				plugin = plugin();
-			}
-			if (plugin.liquid) {
-				let p = {} as PeisarLiquidPlugin;
-				if (plugin.async) {
-					p = await plugin.liquid(site);
-				} else {
-					p = plugin.liquid(site) as PeisarLiquidPlugin;
-				}
-				engine.use(p);
-			}
-		}
+		engine = await parseLiquidPlugin(site.plugins, engine, site);
 	}
 	// -------------------------
 	return engine;
 };
-
-async function parseSourceFiles(
+async function generateSourceTree(
 	site: ResolvedSite,
 	siteData: DataObject,
 	templates: TemplateObject,
@@ -244,7 +156,7 @@ async function parseSourceFiles(
 	const sourceObjects: SourceObject[] = [];
 	const layoutObjects: LayoutsContext = {};
 	const objectToRender: ObjectToRender = [];
-	const sourceFiles = await getSourceFiles(site);
+	const sourceFiles = await loadSourceFiles(site);
 
 	for (const file of sourceFiles) {
 		const parsed = await parseSource(file, site);
@@ -253,7 +165,7 @@ async function parseSourceFiles(
 		} else {
 			layoutObjects[parsed.layout] = [parsed.fileData];
 		}
-
+		const fileExtension = path.extname(file);
 		const contentToRender = await parseContent(
 			site,
 			parsed.rawContent,
@@ -267,11 +179,11 @@ async function parseSourceFiles(
 			outputFilePath: parsed.outFilePath,
 			url: parsed.url,
 			devSlug: parsed.slug,
-			isLiquid: parsed.isLiquid,
 			type: "source",
 			layout: parsed.layout,
 			mimeType: "text/html; charset=utf-8",
 			contentToRender,
+			fileExtension,
 		});
 	}
 	//-------------------
@@ -280,7 +192,7 @@ async function parseSourceFiles(
 		site: {
 			...contextOfSite,
 			data: { ...siteData },
-			layout: { ...layoutObjects },
+			...layoutObjects,
 		},
 	};
 	const engine = await createEngine(site, templates);
@@ -294,12 +206,11 @@ async function parseSourceFiles(
 			inputFilePath: obj.inputFilePath,
 			outputFilePath: obj.outputFilePath,
 			content,
-			isLiquid: obj.isLiquid,
 			mimeType: obj.mimeType,
+			fileExtension: obj.fileExtension,
 		});
 	}
 	return sourceObjects;
 }
 
-export type { SourceObject };
-export { parseSourceFiles };
+export { generateSourceTree };

@@ -13,7 +13,7 @@ const liquidExtensions = [".html", ".liquid"];
 
 const sourceExtensions = [...markdownExtensions, ...liquidExtensions];
 
-const scriptExtensions = [".js", ".css", ".map"];
+const scriptExtensions = [".js", ".css", ".scss", ".sass", ".mjs"];
 const mediaExtensions = [".mp3", ".wav", ".ogg", ".mp4", ".webm"];
 const fontExtensions = [".woff", ".woff2", ".ttf", ".eot"];
 const imageExtensions = [
@@ -32,7 +32,6 @@ const assetsExtensions = [
 	".json",
 	".webmanifest",
 	...imageExtensions,
-	...scriptExtensions,
 	...mediaExtensions,
 	...fontExtensions,
 ];

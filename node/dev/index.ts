@@ -1,93 +1,83 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import tcolor from "@suseejs/color";
 import { watch } from "peisar-utils";
+import { loadConfig } from "../config/index.js";
+import type { ResolvedSite } from "../config/site.js";
+import type { DataObject } from "../data/index.js";
+import { loadData } from "../data/index.js";
+import type { LoadedTemplatesObject, TemplateObject } from "../theme/index.js";
+import { getTemplateObject } from "../theme/index.js";
+import type { Tree } from "../tree/index.js";
+import { loadTree } from "../tree/index.js";
 import { readSiteCache, writeSiteCache } from "./cache.js";
-import { loadConfig } from "./config/index.js";
-import type { BaganPlugin, ResolvedSite, Site } from "./config/site.js";
-import type { ThemeConfig } from "./config/theme.js";
-import { type DataObject, loadData } from "./data.js";
 import { type DevHandlerCallback, devHandler } from "./dev-handler.js";
-import { copyAssetsFile, writeFileSafe } from "./file-system.js";
-import {
-	type LoadedSass,
-	loadSass,
-	type SassCss,
-	type SassCssMap,
-} from "./sass.js";
-import {
-	getTemplateObject,
-	type LoadedTemplatesObject,
-	type TemplateObject,
-} from "./templates.js";
-import { loadTree, type Tree } from "./tree.js";
 
-class SiteBuilder {
+// --------------------------------------------------------
+const createCacheFileName = (site: ResolvedSite, input: string) => {
+	const title = site.title;
+	const hash = createHash("sha256").update(title).update(input).digest("hex");
+	return `${hash}.bin`;
+};
+
+class SiteDev {
 	private config = {} as { config: ResolvedSite; configFile: string };
 	private configFile = "";
 	private site = {} as ResolvedSite;
 	private initialized = false;
 
-	private siteCacheFilePath = "";
+	protected siteCacheFilePath = "";
 	private templateCacheFilePath = "";
 	private dataCacheFilePath = "";
 
 	private siteData = {} as DataObject;
 	private tpl = {} as LoadedTemplatesObject;
 	private templates = {} as TemplateObject;
-	private sass: LoadedSass | undefined = undefined;
-	private sassNode: SassCss | undefined = undefined;
-	private sassMapNode: SassCssMap | undefined = undefined;
 
-	private async init() {
+	protected async init() {
 		if (this.initialized) return;
 
 		this.config = await loadConfig();
 		this.site = this.config.config;
 		this.configFile = this.config.configFile;
-		this.siteCacheFilePath = path.resolve(this.site.cacheDir, "site.bin");
+		this.siteCacheFilePath = path.resolve(
+			this.site.cacheDir,
+			createCacheFileName(this.site, "s"),
+		);
 		this.templateCacheFilePath = path.resolve(
 			this.site.cacheDir,
-			"templates.bin",
+			createCacheFileName(this.site, "t"),
 		);
-		this.dataCacheFilePath = path.resolve(this.site.cacheDir, "data.bin");
-
-		[this.siteData, this.tpl, this.sass] = await Promise.all([
+		this.dataCacheFilePath = path.resolve(
+			this.site.cacheDir,
+			createCacheFileName(this.site, "d"),
+		);
+		[this.siteData, this.tpl] = await Promise.all([
 			loadData(this.site),
-			getTemplateObject(this.site),
-			loadSass(this.site),
+			getTemplateObject(this.site.theme),
 		]);
 		this.templates = this.tpl.template;
-		if (this.sass) {
-			this.sassNode = this.sass.cssObj;
-			this.sassMapNode = this.sass.cssMapObj;
-		}
 
 		//
 		await writeSiteCache(this.dataCacheFilePath, this.siteData);
 		await writeSiteCache(this.templateCacheFilePath, this.templates);
 		this.initialized = true;
-	}
-	private async collect() {
+	} // init
+	protected async collect() {
 		const site_data =
 			(await readSiteCache(this.dataCacheFilePath)) ?? this.siteData;
 		const liquid_template =
 			(await readSiteCache(this.templateCacheFilePath)) ?? this.templates;
-		const source_obj = await loadTree(
-			this.site,
-			site_data,
-			liquid_template,
-			this.sassNode,
-			this.sassMapNode,
-		);
+		const source_obj = await loadTree(this.site, site_data, liquid_template);
 		return source_obj;
 	}
 	async writeSiteCache() {
 		const obj = await this.collect();
 		await writeSiteCache(this.siteCacheFilePath, obj);
 	}
-	private async watcher(onTreeChange?: (tree: Tree) => void) {
+	protected async watcher(onTreeChange?: (tree: Tree) => void) {
 		await this.init();
 		await this.writeSiteCache();
 		const watchPaths = [
@@ -95,18 +85,26 @@ class SiteBuilder {
 			this.site.sourceDir,
 			this.site.dataDir,
 			this.site.assetsDir,
-			this.site.theme.dataDir,
-			this.site.theme.assetsDir,
+			...(this.site.theme.type === "npm" && this.site.theme.dataDir
+				? [this.site.theme.dataDir]
+				: []),
+			...(this.site.theme.type === "npm" && this.site.theme.assetsDir
+				? [this.site.theme.assetsDir]
+				: []),
 			this.site.theme.layoutsDir,
 			this.site.theme.includesDir,
-			this.site.theme.sassDir,
-		].filter((target) => target && fs.existsSync(target));
+		].filter(
+			(target): target is string =>
+				typeof target === "string" &&
+				target.length > 0 &&
+				fs.existsSync(target),
+		);
 		const to_watch = [...new Set(watchPaths)];
 		let updateQueue = Promise.resolve();
 		const watcher = new watch.FsWatcher((error, event) => {
 			if (error) {
 				console.error(
-					`[${tcolor.magenta("File watcher error")}] : ${error.message}`,
+					`[${tcolor.magenta("File watcher error")}]: ${error.message}`,
 				);
 				return;
 			}
@@ -132,21 +130,25 @@ class SiteBuilder {
 					}
 
 					if (
-						isWithin(this.site.theme.dataDir) ||
+						(this.site.theme.type === "npm" &&
+							this.site.theme.dataDir &&
+							isWithin(this.site.theme.dataDir)) ||
 						isWithin(this.site.theme.layoutsDir) ||
-						isWithin(this.site.theme.includesDir) ||
-						isWithin(this.site.theme.sassDir)
+						isWithin(this.site.theme.includesDir)
 					) {
 						console.info(
 							`${tcolor.cyan(event.path)} is from theme, changes take effect after restarting the dev server.`,
 						);
 					}
-					const siteDataChanged = isWithin(this.site.dataDir);
+					const siteDataChanged =
+						this.site.dataDir && isWithin(this.site.dataDir);
 					const shouldRebuild =
 						siteDataChanged ||
 						isWithin(this.site.sourceDir) ||
-						isWithin(this.site.assetsDir) ||
-						isWithin(this.site.theme.assetsDir);
+						(this.site.assetsDir && isWithin(this.site.assetsDir)) ||
+						(this.site.theme.type === "npm" &&
+							this.site.theme.assetsDir &&
+							isWithin(this.site.theme.assetsDir));
 					if (!shouldRebuild) return;
 
 					if (siteDataChanged) {
@@ -160,7 +162,7 @@ class SiteBuilder {
 				})
 				.catch((updateError) => {
 					console.error(
-						`[${tcolor.magenta("File watcher error")}] : Failed to rebuild after ${event.path}: ${updateError instanceof Error ? updateError.message : String(updateError)}`,
+						`[${tcolor.magenta("File watcher error")}]: Failed to rebuild after a change to ${event.path}: ${updateError instanceof Error ? updateError.message : String(updateError)}`,
 					);
 				});
 		}); // watcher
@@ -230,23 +232,6 @@ class SiteBuilder {
 			}, 5000).unref();
 		});
 	}
-	async build() {
-		await this.init();
-		await this.writeSiteCache();
-		const tree = await readSiteCache(this.siteCacheFilePath);
-		for (const obj of tree) {
-			if (obj.type === "source") {
-				await writeFileSafe(obj.outputFilePath, obj.content);
-			} else if (obj.type === "pagefind") {
-				await writeFileSafe(obj.outputFilePath, obj.content);
-			} else if (obj.type === "assets") {
-				await copyAssetsFile(obj.inputFilePath, obj.outputFilePath);
-			} else {
-				await writeFileSafe(obj.outputFilePath, obj.raw);
-			}
-		}
-	}
 }
 
-export type { BaganPlugin, Site, ThemeConfig };
-export { SiteBuilder };
+export { SiteDev };

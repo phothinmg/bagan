@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { yaml } from "peisar-utils";
-import type { ResolvedSite } from "./config/index.js";
+import type { ResolvedSite } from "../config/index.js";
 
-export type DataObject = Record<string, unknown>;
+type DataObject = Record<string, unknown>;
 const dataExtensions = new Set([".yml", ".yaml", ".json", ".csv", ".tsv"]);
 
 /**
@@ -118,7 +118,6 @@ async function loadDataDirectory(dir: string | undefined, target: DataObject) {
 
 async function getDataFiles(site: ResolvedSite) {
 	const siteDataDir = site.dataDir;
-	const themeDataDir = site.theme.dataDir;
 	const siteDataFiles: string[] = [];
 	const themeDataFiles: string[] = [];
 	if (!(!siteDataDir || !fs.existsSync(siteDataDir))) {
@@ -135,8 +134,11 @@ async function getDataFiles(site: ResolvedSite) {
 		}
 	}
 
-	if (!(!themeDataDir || !fs.existsSync(themeDataDir))) {
-		const files = await fs.promises.readdir(themeDataDir, {
+	if (
+		site.theme.type === "npm" &&
+		!(!site.theme.dataDir || !fs.existsSync(site.theme.dataDir))
+	) {
+		const files = await fs.promises.readdir(site.theme.dataDir, {
 			recursive: true,
 			withFileTypes: true,
 		});
@@ -151,6 +153,7 @@ async function getDataFiles(site: ResolvedSite) {
 
 	return { siteDataFiles, themeDataFiles };
 }
+
 /**
  * Loads site data from the theme and site data directories.
  *
@@ -159,9 +162,18 @@ async function getDataFiles(site: ResolvedSite) {
  */
 async function loadData(site: ResolvedSite): Promise<DataObject> {
 	const data = {} as DataObject;
-	await loadDataDirectory(site.theme.dataDir, data);
-	await loadDataDirectory(site.dataDir, data);
+	if (
+		site.theme.type === "npm" &&
+		!(!site.theme.dataDir || !fs.existsSync(site.theme.dataDir))
+	) {
+		await loadDataDirectory(site.theme.dataDir, data);
+	}
+	if (!(!site.dataDir || !fs.existsSync(site.dataDir))) {
+		await loadDataDirectory(site.dataDir, data);
+	}
+
 	return data;
 }
 
+export type { DataObject };
 export { getDataFiles, loadData };

@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ResolvedSite } from "./config/index.js";
-import { liquidExtensions } from "./extensions.js";
-import { isValidDir } from "./file-system.js";
+import { isValidDir, liquidExtensions } from "../file-system/index.js";
+import { resolveThemeConfig, type ThemeConfig } from "./config.js";
 
 type TemplateObject = {
 	includes: Record<string, string>;
@@ -41,10 +40,11 @@ async function loadTemplateDir(dir: string): Promise<LoadedTemplates> {
 }
 
 async function getTemplateObject(
-	site: ResolvedSite,
+	theme: ThemeConfig,
 ): Promise<LoadedTemplatesObject> {
-	const themeLayoutsDir = site.theme.layoutsDir;
-	const themeIncludesDir = site.theme.includesDir;
+	const resolvedTheme = resolveThemeConfig(theme);
+	const themeLayoutsDir = resolvedTheme.layoutsDir;
+	const themeIncludesDir = resolvedTheme.includesDir;
 
 	let lay = {} as LoadedTemplates;
 	let inc = {} as LoadedTemplates;

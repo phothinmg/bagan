@@ -17,22 +17,6 @@ function warnDirectory(
 	directoryWarnings.set(key, condition);
 }
 
-async function writeFileSafe(filePath: string, content: string): Promise<void> {
-	const parent = path.dirname(filePath);
-	if (!fs.existsSync(parent)) {
-		await fs.promises.mkdir(parent, { recursive: true });
-	}
-	await fs.promises.writeFile(filePath, content);
-}
-
-async function copyAssetsFile(from: string, to: string): Promise<void> {
-	const dirName = path.dirname(to);
-	if (!fs.existsSync(dirName)) {
-		await fs.promises.mkdir(dirName);
-	}
-	await fs.promises.copyFile(from, to);
-}
-
 function isValidDir(dir: string, required = false, message = ""): boolean {
 	let result = true;
 	const exists = fs.existsSync(dir);
@@ -40,7 +24,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 	if (!exists) {
 		if (required) {
 			console.error(
-				`[${tcolor.magenta("error")}] : ${message} ${tcolor.cyan(dir)} does not exist, but is required.`,
+				`[${tcolor.magenta("error")}]: ${message} ${tcolor.cyan(dir)} is required but does not exist.`,
 			);
 			process.exit(1);
 		} else {
@@ -48,7 +32,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 				dir,
 				message,
 				"missing",
-				`[${tcolor.yellow("warning")}] : ${message} ${tcolor.cyan(dir)} does not exist.`,
+				`[${tcolor.yellow("warning")}]: ${message} ${tcolor.cyan(dir)} does not exist.`,
 			);
 		}
 		result = false;
@@ -57,7 +41,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 		if (!stat.isDirectory()) {
 			if (required) {
 				console.error(
-					`[${tcolor.magenta("error")}] : ${message} ${tcolor.cyan(dir)} is not a directory, but must be one.`,
+					`[${tcolor.magenta("error")}]: ${message} ${tcolor.cyan(dir)} must be a directory.`,
 				);
 				process.exit(1);
 			} else {
@@ -65,7 +49,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 					dir,
 					message,
 					"not-directory",
-					`[${tcolor.yellow("warning")}] : ${message} ${tcolor.cyan(dir)} is not a directory, but should be one.`,
+					`[${tcolor.yellow("warning")}]: ${message} ${tcolor.cyan(dir)} is not a directory.`,
 				);
 			}
 			result = false;
@@ -74,7 +58,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 			if (entries.length === 0) {
 				if (required) {
 					console.error(
-						`[${tcolor.magenta("error")}] : ${message} ${tcolor.cyan(dir)} is an empty directory, but must not be empty.`,
+						`[${tcolor.magenta("error")}]: ${message} ${tcolor.cyan(dir)} is empty; at least one entry is required.`,
 					);
 					process.exit(1);
 				} else {
@@ -82,7 +66,7 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 						dir,
 						message,
 						"empty",
-						`[${tcolor.yellow("warning")}] : ${message} ${tcolor.cyan(dir)} is an empty directory, but should not be empty.`,
+						`[${tcolor.yellow("warning")}]: ${message} ${tcolor.cyan(dir)} is empty.`,
 					);
 				}
 				result = false;
@@ -97,4 +81,4 @@ function isValidDir(dir: string, required = false, message = ""): boolean {
 	return result;
 }
 
-export { copyAssetsFile, isValidDir, writeFileSafe };
+export { isValidDir };

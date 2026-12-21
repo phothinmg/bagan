@@ -1,8 +1,8 @@
 node_modules
 dist
 source
-theme
-data
+_theme
+_data
 public
 
 _site

@@ -2,15 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import tcolor from "@suseejs/color";
-import { updateGitignore } from "../update_gitignore.js";
 import {
-	type BaganPlugin,
 	getResolvedConfigForContext,
 	type ResolvedConfig,
 	type ResolvedSite,
-	resolveConfig,
+	resolveSite,
 	type Site,
 } from "./site.js";
+import { updateGitignore } from "./update_gitignore.js";
 
 const getConfigFile = (): string => {
 	let configFile: string | undefined;
@@ -24,7 +23,7 @@ const getConfigFile = (): string => {
 	}
 	if (!configFile) {
 		console.error(
-			`[${tcolor.magenta("error")}] : No config file found, should be one of ${files}`,
+			`[${tcolor.magenta("error")}]: No configuration file was found. Expected one of: ${files.join(", ")}.`,
 		);
 		process.exit(1);
 	}
@@ -36,13 +35,11 @@ async function loadConfig(): Promise<{
 	configFile: string;
 }> {
 	const configFile = getConfigFile();
-	const con: { default: Site | undefined } = await import(
-		pathToFileURL(configFile).href
-	);
-	const config = resolveConfig(con.default);
+	const con: { default: Site } = await import(pathToFileURL(configFile).href);
+	const config = resolveSite(con.default);
 	await updateGitignore(config);
 	return { config, configFile };
 }
 
-export type { BaganPlugin, ResolvedConfig, ResolvedSite, Site };
+export type { ResolvedConfig, ResolvedSite, Site };
 export { getResolvedConfigForContext, loadConfig };

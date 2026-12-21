@@ -1,6 +1,6 @@
 import type http from "node:http";
-import type { ResolvedSite } from "./config/site.js";
-import type { Tree } from "./tree.js";
+import type { ResolvedSite } from "../config/index.js";
+import type { Tree } from "../tree/index.js";
 
 type DevHandlerCallback = (
 	req: http.IncomingMessage,
@@ -51,7 +51,7 @@ const liveReloadScript = `<script>(() => {
 })();</script>`;
 
 const devHandler = (tree: Tree, site: ResolvedSite): DevHandlerCallback => {
-	const objs = tree.filter((t) => t.type !== "sass-css-map");
+	const objs = tree.filter((t) => t.type !== "map");
 	return async (req, res) => {
 		if (req.method !== "GET" && req.method !== "HEAD") {
 			res.writeHead(405, { Allow: "GET, HEAD" }).end();

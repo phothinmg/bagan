@@ -34,7 +34,6 @@
   "peerDependencies": {
     "peisar": "^2.2.1",
     "peisar-liquid": "^1.2.0",
-    "peisar-sass": "^1.0.1",
     "peisar-utils": "^1.0.1"
   },
   "publishConfig": {
@@ -44,9 +43,9 @@
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^26.6.11",
     "peisar-liquid": "^1.2.0",
-    "peisar-sass": "^1.0.1",
     "peisar-utils": "^1.0.1",
     "susee": "^3.0.1",
+    "ts2rs": "^0.1.10",
     "typescript": "^7.0.2"
   },
   "files": [

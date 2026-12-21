@@ -14,6 +14,10 @@ const siteDefault = {
 	siteOutDirName: "_site",
 	siteCacheDirName: ".site_cache",
 	siteBaseUrl: "/",
+	ignores: ["node_modules", "README.md", ".skills", ".agents"],
 };
 
+type SiteDefault = typeof siteDefault;
+
+export type { SiteDefault };
 export { siteDefault };
