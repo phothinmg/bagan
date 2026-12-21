@@ -41,5 +41,5 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["node/**/*", "a.ts"]
+  "include": ["src/**/*", "a.ts"]
 }

@@ -1,0 +1,10 @@
+[package]
+name = "bagan"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[lib]
+name = "bagan"
+path = "rsc/lib.rs"
