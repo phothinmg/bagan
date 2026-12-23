@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import tcolor from "@suseejs/color";
-import { peisar } from "peisar";
+import { Mark } from "peisar";
 import { PeisarLiquid } from "peisar-liquid";
 import type { ResolvedConfig, ResolvedSite } from "../config/index.js";
 import { getResolvedConfigForContext } from "../config/index.js";
@@ -94,7 +94,6 @@ const parseSource = async (file: string, site: ResolvedSite) => {
 
 const parseContent = async (
 	site: ResolvedSite,
-	rawContent: string,
 	cleanContent: string,
 	url: string,
 	isLiquid: boolean,
@@ -107,11 +106,9 @@ const parseContent = async (
 			return `---\nurl: ${url}\n---\n${cleanContent}`;
 		}
 	} else {
-		let pei = new peisar.Peisar(rawContent, {
-			fragment: true,
+		let pei = new Mark(cleanContent, {
 			headingIds: true,
 			gfm: true,
-			kramdown: true,
 		});
 		if (builtinPlugins.length > 0) {
 			pei = await parseMarkdownPlugin(builtinPlugins, pei, site);
@@ -121,8 +118,8 @@ const parseContent = async (
 			pei = await parseMarkdownPlugin(site.plugins, pei, site);
 		}
 		// --------------------------
-		if (pei.frontmatter.frontmatterType !== "Empty") {
-			return `---\n${pei.frontmatter.raw}\nurl: ${url}\n---\n${pei.html}`;
+		if (rawData) {
+			return `---\n${rawData}\nurl: ${url}\n---\n${pei.html}`;
 		} else {
 			return `---\nurl: ${url}\n---\n${pei.html}`;
 		}
@@ -168,7 +165,6 @@ async function generateSourceTree(
 		const fileExtension = path.extname(file);
 		const contentToRender = await parseContent(
 			site,
-			parsed.rawContent,
 			parsed.cleanContent,
 			parsed.url,
 			parsed.isLiquid,

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { peisar } from "peisar";
+import type { Mark, MarkPlugin } from "peisar";
 import type { PeisarLiquid, PeisarLiquidPlugin } from "peisar-liquid";
 import { type SiteDefault, siteDefault } from "../config/defaults.js";
 import type { ResolvedSite } from "../config/index.js";
@@ -27,11 +27,11 @@ type HooksPluginProps = {
 type MarkdownPlugin =
 	| {
 			async: true;
-			fun: (site: ResolvedSite) => Promise<peisar.PeisarPlugin>;
+			fun: (site: ResolvedSite) => Promise<MarkPlugin>;
 	  }
 	| {
 			async: false;
-			fun: (site: ResolvedSite) => peisar.PeisarPlugin;
+			fun: (site: ResolvedSite) => MarkPlugin;
 	  };
 
 type LiquidPlugin =
@@ -83,16 +83,16 @@ const builtinPlugins: BaganPlugin[] = [liquidPlugins];
 
 async function parseMarkdownPlugin(
 	plugins: BaganPlugin[],
-	pei: peisar.Peisar,
+	pei: Mark,
 	site: ResolvedSite,
-): Promise<peisar.Peisar> {
+): Promise<Mark> {
 	for (let plugin of plugins) {
 		if (typeof plugin === "function") {
 			plugin = plugin();
 		}
 		if (plugin.markdown) {
 			for (const mp of plugin.markdown) {
-				let markPlugin = {} as peisar.PeisarPlugin;
+				let markPlugin = {} as MarkPlugin;
 				if (mp.async) {
 					markPlugin = await mp.fun(site);
 				} else {

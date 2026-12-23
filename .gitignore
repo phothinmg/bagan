@@ -10,14 +10,5 @@ _site
 
 site.config.mjs
 
+a.ts
 
-# Added by cargo
-
-/target
-
-
-# Added by cargo
-#
-# already existing elements were commented out
-
-#/target

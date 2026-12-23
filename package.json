@@ -32,9 +32,9 @@
     "@suseejs/color": "^0.1.0"
   },
   "peerDependencies": {
-    "peisar": "^2.2.2",
+    "peisar": "^2.5.0",
     "peisar-liquid": "^1.2.3",
-    "peisar-utils": "^1.0.1"
+    "peisar-utils": "^1.0.3"
   },
   "publishConfig": {
     "access": "public"
@@ -43,8 +43,8 @@
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^26.6.11",
     "peisar-liquid": "^1.2.3",
-    "peisar-utils": "^1.0.1",
-    "peisar": "^2.2.2",
+    "peisar-utils": "^1.0.3",
+    "peisar": "^2.5.0",
     "susee": "^3.0.1",
     "typescript": "^7.0.2"
   },

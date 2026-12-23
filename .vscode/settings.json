@@ -8,12 +8,16 @@
 	},
 	"cSpell.words": [
 		"bagan",
+		"cdylib",
 		"encre",
 		"mdwn",
 		"mkdn",
 		"mkdown",
+		"msvc",
+		"napi",
 		"noyalib",
 		"Peekable",
+		"rlib",
 		"SCCH"
 	]
 }
