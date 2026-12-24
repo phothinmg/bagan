@@ -1,0 +1,74 @@
+@v2.0.7
+lifecycle and responsibilities explicit(recommended by AI)
+
+1. Markdown and Liquid plugins should only register parser extensions. 
+Resolve the plugin once, then reuse its parser plugins; don’t initialize 
+expensive state (for example, a Shiki highlighter) separately for every 
+source file.
+// cspell:disable
+Markdown နှင့် Liquid plugins များသည် parser extensions များကိုသာ မှတ်ပုံတင်သင့်သည်။
+plugin ကို တစ်ကြိမ်ဖြေရှင်းပြီးနောက် ၎င်း၏ parser plugin များကို ပြန်လည်အသုံးပြုပါ။
+source file တိုင်းအတွက် expensive state (ဥပမာ၊ Shiki highlighter) ကို သီးခြား initialize မလုပ်ပါနှင့်။
+
+// cspell:enable
+2. Tree hooks should have a clear contract: either append nodes, 
+or transform/replace the tree. Right now, hooks append treeNodes; 
+if they’re meant to manage existing source nodes too, expose that 
+as a separate tree-transform operation rather than relying on 
+in-place mutation.
+// cspell:disable
+Tree hooks များတွင် ရှင်းလင်းသော စာချုပ်တစ်ခု ရှိသင့်သည်- node များကို ပေါင်းထည့်ခြင်း သို့မဟုတ် tree ကို ပြောင်းလဲခြင်း/အစားထိုးခြင်း။
+လက်ရှိတွင် hook များသည် tree node များကို ထပ်ထည့်ပေးရုံသာ လုပ်ဆောင်နေသည်။
+အကယ်၍ ၎င်းတို့အနေဖြင့် ရှိနှင့်ပြီးသား source node များကိုပါ စီမံခန့်ခွဲရန် ရည်ရွယ်ထားပါက၊ 
+ရှိပြီးသားအရာကို တိုက်ရိုက် ပြုပြင်ပြောင်းလဲခြင်း (in-place mutation) အစား၊ tree ကို ပြောင်းလဲပေးသည့် 
+သီးခြားလုပ်ဆောင်ချက် (tree-transform operation) တစ်ခုအနေဖြင့် ဖော်ပြပေးသင့်သည်။
+
+// cspell:enable
+3. Separate watch discovery from tree generation. 
+The current parseHooksPluginFileWatcherList calls 
+the same hooks.fun used to generate tree nodes, 
+so wiring it in could run that work twice. 
+Add a dedicated getWatchFiles(site) callback instead. 
+Also, it currently has no caller, so its paths aren’t 
+added to the watcher; SiteDev.watcher builds its watch 
+list without them. Call the dedicated callback during dev startup, 
+normalize and deduplicate its paths, and skip it for production builds.
+// cspell:disable
+Tree တည်ဆောက်ခြင်း (tree generation) နှင့် စောင့်ကြည့်စစ်ဆေးခြင်း (watch discovery) လုပ်ငန်းစဉ်များကို ခွဲခြားသတ်မှတ်ပါ။
+လက်ရှိ `parseHooksPluginFileWatcherList` သည် Tree node များ တည်ဆောက်ရာတွင် အသုံးပြုသည့် `hooks.fun` ကိုပင် ပြန်လည်ခေါ်ဆိုနေသဖြင့်၊ ၎င်းကို ထည့်သွင်းအသုံးပြုလိုက်ပါက အဆိုပါလုပ်ငန်းစဉ်ကို နှစ်ကြိမ် လုပ်ဆောင်မိစေနိုင်ပါသည်။
+ထို့ကြောင့် `getWatchFiles(site)` ဟူသော သီးသန့် callback တစ်ခုကို ထပ်မံထည့်သွင်းပါ။
+ထို့အပြင် လက်ရှိတွင် ၎င်းကို ခေါ်ဆိုအသုံးပြုမည့်နေရာ မရှိသေးသည့်အတွက်၊ ၎င်းမှရရှိသော ဖိုင်လမ်းကြောင်း (paths) များသည် 
+watcher ထဲသို့ ရောက်ရှိမနေပါ။ `SiteDev.watcher` သည် ၎င်းလမ်းကြောင်းများကို ထည့်သွင်းစဉ်းစားခြင်းမပြုဘဲ watch list ကို တည်ဆောက်နေခြင်း ဖြစ်သည်။
+Development လုပ်ငန်းစဉ် စတင်ချိန်တွင် ဤသီးသန့် callback ကို ခေါ်ဆိုအသုံးပြုပြီး၊ ရရှိလာသော 
+ဖိုင်လမ်းကြောင်းများကို စနစ်တကျ ပြင်ဆင်သတ်မှတ်ခြင်း (normalize) နှင့် ထပ်နေသည်များကို ဖယ်ရှားခြင်း (deduplicate) တို့ ပြုလုပ်ပါ။ 
+Production build များအတွက်မူ ဤလုပ်ငန်းစဉ်ကို ကျော်သွားရန် (skip) လိုပါသည်။
+
+
+// cspell:enable
+4. Define and document pipeline order. Currently, 
+hooks run before exported npm assets in loadTree. 
+If hooks need to inspect the complete tree, add 
+exported assets before invoking hooks. If hooks only 
+append independent nodes, the current order can work—just make 
+that contract clear.
+// cspell:disable
+Pipeline အစီအစဉ်ကို သတ်မှတ်ပြီး မှတ်တမ်းတင်ထားပါ။ 
+လက်ရှိတွင် `loadTree` လုပ်ဆောင်ချက်၌ hooks များသည် export လုပ်ထားသော npm assets များ မတိုင်မီ အလုပ်လုပ်ပါသည်။ အကယ်၍ hooks များအနေဖြင့် 
+tree တစ်ခုလုံးကို စစ်ဆေးရန် လိုအပ်ပါက၊ hooks များကို မခေါ်ဆိုမီ export လုပ်ထားသော assets များကို ဦးစွာ ထည့်သွင်းပေးပါ။ 
+အကယ်၍ hooks များသည် လွတ်လပ်သော node များကိုသာ ထပ်ထည့်ပေးမည်ဆိုပါက လက်ရှိအစီအစဉ်အတိုင်း အသုံးပြုနိုင်ပါသည်— 
+သို့သော် ဤသဘောတူညီချက် (contract) ကို ရှင်းလင်းစွာ ဖော်ပြထားရန် လိုအပ်ပါသည်။
+
+// cspell:enable
+5. Keep local and npm asset handling distinct but consistent. 
+Npm plugins can declare package-relative exportedAssetsFiles; 
+local plugins can provide their local asset paths and watch paths. 
+Copying a stylesheet into the output tree doesn’t automatically 
+link it in generated HTML, so the theme or plugin also needs 
+to add the stylesheet reference.
+
+6. For Shiki: let the Markdown plugin produce highlighted markup; 
+package its CSS as an exported npm asset (or a local asset for a local plugin), 
+and make sure the page layout references that CSS.
+
+The most important immediate fixes are wiring watch-file discovery into dev 
+startup and separating it from the hook callback that generates tree nodes.
