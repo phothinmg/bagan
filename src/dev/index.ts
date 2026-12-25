@@ -18,7 +18,11 @@ import { type DevHandlerCallback, devHandler } from "./dev-handler.js";
 // --------------------------------------------------------
 const createCacheFileName = (site: ResolvedSite, input: string) => {
 	const title = site.title;
-	const hash = createHash("sha256").update(title).update(input).digest("hex");
+	const hash = createHash("sha256")
+		.update(title)
+		.update(input)
+		.digest("hex")
+		.slice(0, 18);
 	return `${hash}.bin`;
 };
 
