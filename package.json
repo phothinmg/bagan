@@ -1,6 +1,6 @@
 {
   "name": "bagan",
-  "version": "2.0.9",
+  "version": "2.0.10",
   "description": "A configurable static-site generator",
   "type": "module",
   "main": "dist/index.cjs",
@@ -61,6 +61,6 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/baganjs/bagan.git"
+    "url": "git+https://github.com/phothinmg/bagan.git"
   }
 }
