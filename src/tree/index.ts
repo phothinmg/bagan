@@ -30,6 +30,13 @@ async function loadTree(
   ]);
 
   let return_tree = [...sourceObjects, ...assetsObjects];
+  // call plugin assets exports
+  return_tree = await parsePluginAssetsExports(
+    builtinPlugins,
+    return_tree,
+    site,
+  );
+  return_tree = await parsePluginAssetsExports(site.plugins, return_tree, site);
   // call hook plugins
   return_tree = await parseHooksPlugin(
     builtinPlugins,
@@ -46,13 +53,6 @@ async function loadTree(
     siteDefault,
     mimeList,
   );
-  // call plugin assets exports
-  return_tree = await parsePluginAssetsExports(
-    builtinPlugins,
-    return_tree,
-    site,
-  );
-  return_tree = await parsePluginAssetsExports(site.plugins, return_tree, site);
   return return_tree;
 }
 

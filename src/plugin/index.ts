@@ -35,7 +35,7 @@ type HooksPluginReturn = {
   /**
    * Tree Nodes
    */
-  treeNodes: TreeNode[];
+  tree: Tree;
   /**
    * List of files to add file watcher list,if its exists.
    *
@@ -159,22 +159,21 @@ async function parseHooksPlugin(
   siteDefault: SiteDefault,
   mime: MimeType,
 ) {
-  const returnTree = tree;
+  let returnTree = tree;
   for (let plugin of plugins) {
     if (typeof plugin === "function") {
       plugin = plugin();
     }
     if (plugin.hooks) {
       if (plugin.hooks.async) {
-        const hooks = await plugin.hooks.fun({ site, siteDefault, mime }, tree);
-        for (const node of hooks.treeNodes) {
-          returnTree.push(node);
-        }
+        const hooks = await plugin.hooks.fun(
+          { site, siteDefault, mime },
+          returnTree,
+        );
+        returnTree = hooks.tree;
       } else {
-        const hooks = plugin.hooks.fun({ site, siteDefault, mime }, tree);
-        for (const node of hooks.treeNodes) {
-          returnTree.push(node);
-        }
+        const hooks = plugin.hooks.fun({ site, siteDefault, mime }, returnTree);
+        returnTree = hooks.tree;
       }
     }
   }
@@ -334,10 +333,7 @@ async function parsePluginAssetsExports(
         if (fileExtension === ".map") {
           let content: string;
           try {
-            content = await fs.promises.readFile(
-              resolvedInputFilePath,
-              "utf8",
-            );
+            content = await fs.promises.readFile(resolvedInputFilePath, "utf8");
           } catch (error) {
             warn(
               `Could not read exported asset "${file}" from plugin "${plugin.name}"; it will be skipped. ${String(error)}`,
