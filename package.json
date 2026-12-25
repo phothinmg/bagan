@@ -1,6 +1,6 @@
 {
   "name": "bagan",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "A configurable static-site generator",
   "type": "module",
   "main": "dist/index.cjs",
